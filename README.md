@@ -1,8 +1,17 @@
-# pi-intent
+<p align="center">
+  <img src="assets/banner.svg" alt="instinct: Pi as a tool-calling engine. &quot;lights off in the bedroom&quot; becomes lights(room: chambre, on: false)" width="100%">
+</p>
 
-A [Pi](https://pi.dev) provider that turns Pi into a **tool-calling engine**. There is no chat model: an
-extraction model reads the request, picks one tool and fills its typed arguments. Pi runs the tool as usual,
-then the turn ends with a one-line report.
+<p align="center">
+  <a href="https://pi.dev"><img alt="Pi package" src="https://img.shields.io/badge/pi-package-f77f00"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Accuracy 46/46" src="https://img.shields.io/badge/eval-46%2F46-3a8f6c">
+  <img alt="Decision 0.4 s" src="https://img.shields.io/badge/decision-~0.4s-6b5bd2">
+</p>
+
+**instinct** is a [Pi](https://pi.dev) provider that turns Pi into a **tool-calling engine**. There is no
+chat model: an extraction model (Cloudflare Clairic) reads the request, picks one tool and fills its typed
+arguments. Pi runs the tool, and the turn ends with a one-line report.
 
 ```
 > baisse le son du salon à 20
@@ -10,18 +19,26 @@ then the turn ends with a one-line report.
   ✓ speaker: ok
 ```
 
-It is fast (about 0.4 s per decision), cheap (about $0.0003 per command) and predictable, which suits
-commands with a fixed set of choices: lights, speakers, scenes, routines.
+It acts on instinct: fast (about 0.4 s per decision), cheap (about $0.0003 per command) and predictable.
+That suits commands with a fixed set of choices, like lights, speakers, scenes and routines.
+
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="How instinct works: 1. you say a request; 2. Clairic fills one typed field per tool argument plus a tool field, each with a confidence; 3. Pi runs the chosen tool; 4. a one-line report comes back, with no second model call." width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/compare.svg" alt="A chat model thinks, calls the tool, then writes a reply. instinct decides in 0.4 s, calls the tool and returns a fixed report." width="100%">
+</p>
 
 ## Install
 
 ```sh
-pi install git:github.com/cfstcyr/pi-intent
+pi install git:github.com/cfstcyr/pi-instinct
 ```
 
 ## Set up
 
-1. **Log in:** `/login`, then choose **Intent**. There are two ways:
+1. **Log in:** `/login`, then choose **Instinct**. There are two ways:
    - **Sign in with an account → Use your Wrangler login.** This reuses `wrangler login`. Pi refreshes the
      token on its own through `wrangler auth token`.
    - **Sign in with an API key → Cloudflare API token.** Create a token with the **Workers AI** template at
@@ -30,19 +47,19 @@ pi install git:github.com/cfstcyr/pi-intent
    If you have several Cloudflare accounts, Pi asks which one to use. You can also skip `/login` and set
    `CLOUDFLARE_API_KEY` (or `CLOUDFLARE_API_TOKEN`) and `CLOUDFLARE_ACCOUNT_ID`, like Pi's built-in
    Cloudflare providers.
-2. **Pick the model:** `/model intent/clairic`.
-3. **Choose the tools** the engine may call: `/intent`. It lists the active tools whose arguments it can fill
+2. **Pick the model:** `/model instinct/clairic`.
+3. **Choose the tools** the engine may call: `/instinct`. It lists the active tools whose arguments it can fill
    and saves your choice.
 
 ## Models
 
 | Model | Backend | Accuracy on 46 test requests | Decision time | Cost |
 |---|---|---|---|---|
-| `intent/clairic` | Cloudflare Clairic, 27B | 46/46 | ~0.46 s | $0.24 / M input tokens |
-| `intent/clairic-flash` | Cloudflare Clairic Flash, 9B | 41/46 | ~0.37 s | $0.10 / M input tokens |
+| `instinct/clairic` | Cloudflare Clairic, 27B | 46/46 | ~0.46 s | $0.24 / M input tokens |
+| `instinct/clairic-flash` | Cloudflare Clairic Flash, 9B | 41/46 | ~0.37 s | $0.10 / M input tokens |
 
-Use `intent/clairic`. The provider is named `intent` and not after its model, so other extraction backends
-can be added later as `intent/<model>`.
+Use `instinct/clairic`. The provider is named `instinct` and not after its model, so other extraction backends
+can be added later as `instinct/<model>`.
 
 ## How it works
 
@@ -69,7 +86,7 @@ can be added later as `intent/<model>`.
 
 ## Settings
 
-`/intent` writes `~/.pi/agent/intent.json`, or `<project>/.pi/intent.json` when that file exists, so each
+`/instinct` writes `~/.pi/agent/instinct.json`, or `<project>/.pi/instinct.json` when that file exists, so each
 project can have its own tools.
 
 ```json
@@ -78,11 +95,11 @@ project can have its own tools.
 
 | Setting | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `tools` | `PI_INTENT_TOOLS` (comma list) | none | Tools the engine may call |
-| `minConfidence` | `PI_INTENT_MIN_CONFIDENCE` | `0.6` | Below this, it asks instead of acting |
-| `languages` | `PI_INTENT_LANGUAGES` | `French or English` | Named in the request; this improved accuracy in tests |
-| | `PI_INTENT_DRY_RUN=1` | off | Print the decided call instead of running it |
-| | `PI_INTENT_DEBUG=1` | off | Add the model's raw answers to the reply |
+| `tools` | `PI_INSTINCT_TOOLS` (comma list) | none | Tools the engine may call |
+| `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE` | `0.6` | Below this, it asks instead of acting |
+| `languages` | `PI_INSTINCT_LANGUAGES` | `French or English` | Named in the request; this improved accuracy in tests |
+| | `PI_INSTINCT_DRY_RUN=1` | off | Print the decided call instead of running it |
+| | `PI_INSTINCT_DEBUG=1` | off | Add the model's raw answers to the reply |
 
 ## Limits
 
@@ -90,7 +107,7 @@ project can have its own tools.
 - No conversation: questions get "No tool matches". Switch models with `/model` to chat.
 - Only text input. Each request includes every enabled tool's fields, so keep the list short. With three
   tools, a request is about 1,400 tokens.
-- The engine runs tools without a model reviewing the call. `/intent` asks for confirmation before it enables
+- The engine runs tools without a model reviewing the call. `/instinct` asks for confirmation before it enables
   `bash`, `write`, `edit`, or any tool marked destructive.
 
 ## Tests

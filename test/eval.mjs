@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Live accuracy eval, dry run: the engine decides but runs nothing.
-// Needs a Pi project where the evaluated tools are active (default: ~/code/local/bot) and intent auth.
+// Needs a Pi project where the evaluated tools are active (default: ~/code/local/bot) and instinct auth.
 // Usage: node test/eval.mjs [clairic|clairic-flash] [cases|holdout] [--cwd <project>]
 import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ const cwd = cwdArg > 0 ? process.argv[cwdArg + 1] : `${homedir()}/code/local/bot
 const cases = JSON.parse(readFileSync(new URL(`./eval/${set}.json`, import.meta.url)));
 const run = (q) => new Promise((res) => {
 	const t = Date.now();
-	const p = execFile("pi", ["--no-session", "--model", `intent/${model}`, "-p", q], { cwd, env: { ...process.env, PI_INTENT_DRY_RUN: "1" }, timeout: 120000 }, (e, out, err) =>
+	const p = execFile("pi", ["--no-session", "--model", `instinct/${model}`, "-p", q], { cwd, env: { ...process.env, PI_INSTINCT_DRY_RUN: "1" }, timeout: 120000 }, (e, out, err) =>
 		res({ out: out || "", error: e ? String(err || e.message).trim().split("\n").at(-1).slice(0, 160) : null, ms: Date.now() - t }));
 	p.stdin.end();
 });

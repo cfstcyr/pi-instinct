@@ -1,5 +1,5 @@
 /**
- * Cloudflare authentication for the `intent` provider.
+ * Cloudflare authentication for the `instinct` provider.
  *
  * Two `/login` methods, both resolved to a Workers AI base URL that carries the account id:
  * - API token (`apiKey`): a Cloudflare API token with Workers AI permission. Also read from
@@ -11,7 +11,7 @@
 import { execFile } from "node:child_process";
 import type { ApiKeyCredential, AuthInteraction, OAuthCredential, ProviderAuth } from "@earendil-works/pi-ai";
 
-export const CF_API = process.env.PI_INTENT_CF_API ?? "https://api.cloudflare.com/client/v4";
+export const CF_API = process.env.PI_INSTINCT_CF_API ?? "https://api.cloudflare.com/client/v4";
 /** Re-ask wrangler this often. Its OAuth tokens last about an hour. */
 const WRANGLER_TOKEN_TTL_MS = 20 * 60_000;
 const TOKEN_HELP = "https://dash.cloudflare.com/profile/api-tokens";
@@ -48,7 +48,7 @@ async function chooseAccount(token: string, interaction: AuthInteraction): Promi
 
 /** Current wrangler OAuth token. Wrangler refreshes it first when it has expired. */
 export function wranglerToken(signal?: AbortSignal): Promise<string> {
-	const bin = process.env.PI_INTENT_WRANGLER ?? "wrangler";
+	const bin = process.env.PI_INSTINCT_WRANGLER ?? "wrangler";
 	return new Promise((resolve, reject) => {
 		execFile(bin, ["auth", "token", "--json"], { timeout: 30_000, signal, env: { ...process.env, WRANGLER_SEND_METRICS: "false" } }, (error, stdout) => {
 			if (error && (error as any).code === "ENOENT") {
@@ -76,7 +76,7 @@ export function createAuth(): ProviderAuth {
 				const key = (await interaction.prompt({ type: "secret", message: "Cloudflare API token", signal: interaction.signal })).trim();
 				if (!key) throw new Error("No token entered.");
 				const account = await chooseAccount(key, interaction);
-				interaction.notify({ type: "info", message: `Using Cloudflare account "${account.name}". Next: /model intent/clairic, then /intent to choose tools.` });
+				interaction.notify({ type: "info", message: `Using Cloudflare account "${account.name}". Next: /model instinct/clairic, then /instinct to choose tools.` });
 				return { type: "api_key", key, env: { CLOUDFLARE_ACCOUNT_ID: account.id } };
 			},
 			async check({ ctx, credential }) {
@@ -103,7 +103,7 @@ export function createAuth(): ProviderAuth {
 				interaction.notify({ type: "progress", message: "Asking wrangler for its token…" });
 				const token = await wranglerToken(interaction.signal);
 				const account = await chooseAccount(token, interaction);
-				interaction.notify({ type: "info", message: `Using Cloudflare account "${account.name}" through wrangler. Next: /model intent/clairic, then /intent to choose tools.` });
+				interaction.notify({ type: "info", message: `Using Cloudflare account "${account.name}" through wrangler. Next: /model instinct/clairic, then /instinct to choose tools.` });
 				// Only the account id is persisted for good; the token is re-read from wrangler on refresh.
 				return { type: "oauth", access: token, refresh: "wrangler", expires: Date.now() + WRANGLER_TOKEN_TTL_MS, accountId: account.id };
 			},

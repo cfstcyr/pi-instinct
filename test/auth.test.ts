@@ -20,8 +20,8 @@ before(async () => {
 		res.end(JSON.stringify({ success: true, result: list }));
 	});
 	await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-	process.env.PI_INTENT_CF_API = `http://127.0.0.1:${(server.address() as any).port}`;
-	process.env.PI_INTENT_WRANGLER = path.join(import.meta.dirname, "fixtures/wrangler");
+	process.env.PI_INSTINCT_CF_API = `http://127.0.0.1:${(server.address() as any).port}`;
+	process.env.PI_INSTINCT_WRANGLER = path.join(import.meta.dirname, "fixtures/wrangler");
 	auth = (await import("../src/auth.ts")).createAuth();
 });
 after(() => server.close());
@@ -85,7 +85,7 @@ test("Wrangler without a login explains what to run", async () => {
 });
 
 test("Missing wrangler binary explains how to install it", async () => {
-	process.env.PI_INTENT_WRANGLER = "/nonexistent/wrangler";
+	process.env.PI_INSTINCT_WRANGLER = "/nonexistent/wrangler";
 	await assert.rejects(auth.oauth.login(interaction([])), /not installed/);
-	process.env.PI_INTENT_WRANGLER = path.join(import.meta.dirname, "fixtures/wrangler");
+	process.env.PI_INSTINCT_WRANGLER = path.join(import.meta.dirname, "fixtures/wrangler");
 });

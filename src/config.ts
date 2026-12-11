@@ -1,15 +1,15 @@
 /**
- * Settings: `~/.pi/agent/intent.json` (global), then `<project>/.pi/intent.json`, then environment.
+ * Settings: `~/.pi/agent/instinct.json` (global), then `<project>/.pi/instinct.json`, then environment.
  *
  *   { "tools": ["lights", "speaker"], "minConfidence": 0.6, "languages": "French or English" }
  *
- * Env: PI_INTENT_TOOLS (comma list), PI_INTENT_MIN_CONFIDENCE, PI_INTENT_LANGUAGES, PI_INTENT_DRY_RUN=1, PI_INTENT_DEBUG=1.
+ * Env: PI_INSTINCT_TOOLS (comma list), PI_INSTINCT_MIN_CONFIDENCE, PI_INSTINCT_LANGUAGES, PI_INSTINCT_DRY_RUN=1, PI_INSTINCT_DEBUG=1.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
-export interface IntentConfig {
+export interface InstinctConfig {
 	tools: string[];
 	minConfidence: number;
 	/** Named in the request text; it helps the model. */
@@ -19,8 +19,8 @@ export interface IntentConfig {
 }
 
 export const agentDir = () => process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), ".pi", "agent");
-export const globalFile = () => path.join(agentDir(), "intent.json");
-export const projectFile = (cwd: string) => path.join(cwd, ".pi", "intent.json");
+export const globalFile = () => path.join(agentDir(), "instinct.json");
+export const projectFile = (cwd: string) => path.join(cwd, ".pi", "instinct.json");
 
 function readJson(file: string): Record<string, any> {
 	if (!existsSync(file)) return {};
@@ -31,20 +31,20 @@ function readJson(file: string): Record<string, any> {
 	}
 }
 
-export function loadConfig(cwd: string): IntentConfig {
+export function loadConfig(cwd: string): InstinctConfig {
 	const merged = { ...readJson(globalFile()), ...readJson(projectFile(cwd)) };
-	const envTools = process.env.PI_INTENT_TOOLS?.split(",").map((s) => s.trim()).filter(Boolean);
-	const min = Number(process.env.PI_INTENT_MIN_CONFIDENCE ?? merged.minConfidence ?? 0.6);
+	const envTools = process.env.PI_INSTINCT_TOOLS?.split(",").map((s) => s.trim()).filter(Boolean);
+	const min = Number(process.env.PI_INSTINCT_MIN_CONFIDENCE ?? merged.minConfidence ?? 0.6);
 	return {
 		tools: envTools ?? (Array.isArray(merged.tools) ? merged.tools.map(String) : []),
 		minConfidence: Number.isFinite(min) ? Math.min(1, Math.max(0, min)) : 0.6,
-		languages: String(process.env.PI_INTENT_LANGUAGES ?? merged.languages ?? "French or English"),
-		dryRun: process.env.PI_INTENT_DRY_RUN === "1",
-		debug: process.env.PI_INTENT_DEBUG === "1",
+		languages: String(process.env.PI_INSTINCT_LANGUAGES ?? merged.languages ?? "French or English"),
+		dryRun: process.env.PI_INSTINCT_DRY_RUN === "1",
+		debug: process.env.PI_INSTINCT_DEBUG === "1",
 	};
 }
 
-/** Where /intent writes: the project file when it exists, else the global one. */
+/** Where /instinct writes: the project file when it exists, else the global one. */
 export function writableFile(cwd: string): string {
 	return existsSync(projectFile(cwd)) ? projectFile(cwd) : globalFile();
 }
