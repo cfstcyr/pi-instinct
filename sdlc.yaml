@@ -1,0 +1,17 @@
+# Read by the sdlc skill.
+definition_of_done: an open pull request on github.com/cfstcyr/pi-instinct from a branch off main
+roles:
+  builder:
+    agents:
+      - model: vertex-anthropic/claude-opus-5-5
+  reviewer:
+    agents:
+      - model: google-vertex/gemini-4-neon
+  qa:
+    agents:
+      - model: vertex-anthropic/claude-opus-5-5
+records:
+  - what: scout report, review reports, QA reports and the files that a QA report names
+    where: docs/qa/<branch>/, committed on the request's branch in a commit of its own after the commit that QA tested
+  - what: final QA report
+    where: a comment on the pull request
