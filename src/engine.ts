@@ -1,7 +1,8 @@
 /**
  * Pure logic: tool schemas -> extraction fields (Clairic field specs), and answers -> a decision.
- * No imports, so plain Node can test it.
+ * Only Node built-in imports, so plain Node can test it.
  */
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 export const NONE = "none";
 
@@ -327,18 +328,34 @@ export function dedupe(calls: (Call | undefined)[]): Call[] {
 export const MAX_CONTEXT_CHARS = 12_000;
 
 /**
- * Pi's `project_context` prompt section (AGENTS.md / CLAUDE.md files) -> text for the model, or "".
- * Pi wraps it in <project_context> with a heading; the per-file tags stay so the model sees the paths.
+ * Pi's `project_context` prompt section -> text for the model, or "".
+ * Only files inside `cwd` (the project) are kept: the global agent-dir file and ancestor AGENTS.md / CLAUDE.md
+ * (e.g. ~/AGENTS.md) may hold private details and must not go to the extraction API.
+ * The cap keeps the innermost files first; a cut file ends with a visible marker.
  */
-export function contextText(section: string | null | undefined): string {
-	const body = (section ?? "")
-		.replace(/^\s*<project_context>\s*/, "")
-		.replace(/\s*<\/project_context>\s*$/, "")
-		.replace(/^Project-specific instructions and guidelines:\s*/, "")
-		.trim();
-	if (!body) return "";
-	const cut = body.length > MAX_CONTEXT_CHARS ? `${body.slice(0, MAX_CONTEXT_CHARS)}…` : body;
-	return `Context from the user's instruction files (rooms, devices, names, habits). Use it to map the request to tools and arguments:\n${cut}`;
+export function contextText(section: string | null | undefined, cwd: string): string {
+	const root = resolve(cwd);
+	const files = [...(section ?? "").matchAll(/<project_instructions path="([^"]*)">[\s\S]*?<\/project_instructions>/g)]
+		.map((m, i) => ({ i, path: resolve(root, m[1]), text: m[0] }))
+		.filter((f) => {
+			const rel = relative(root, f.path);
+			return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+		});
+	let left = MAX_CONTEXT_CHARS;
+	const kept: { i: number; text: string }[] = [];
+	for (const f of [...files].sort((x, y) => y.path.split(sep).length - x.path.split(sep).length || y.i - x.i)) {
+		if (left <= 0) break;
+		const text =
+			f.text.length <= left ? f.text : `${f.text.slice(0, left)}\n[… cut: ${f.text.length - left} more characters of ${f.path} not sent]`;
+		left -= f.text.length;
+		kept.push({ i: f.i, text });
+	}
+	if (!kept.length) return "";
+	const body = kept
+		.sort((x, y) => x.i - y.i)
+		.map((f) => f.text)
+		.join("\n\n");
+	return `Context from the user's instruction files (rooms, devices, names, habits). Use it to map the request to tools and arguments:\n${body}`;
 }
 
 // ---------------------------------------------------------------------------------------------

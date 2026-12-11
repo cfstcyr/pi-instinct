@@ -124,7 +124,7 @@ function makeEngine(req: Request): Engine & { usable: ReturnType<typeof buildFie
 		usable,
 		usage: { input: 0 },
 		timeoutMs: requestTimeoutMs(),
-		context: config.contextFiles ? contextText(getCurrentSystemMessage(req.messages)?.sections?.project_context) : "",
+		context: config.contextFiles ? contextText(getCurrentSystemMessage(req.messages)?.sections?.project_context, req.deps.getCwd()) : "",
 	};
 }
 

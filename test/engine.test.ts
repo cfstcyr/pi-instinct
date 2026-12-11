@@ -189,13 +189,40 @@ test("a plan with the wrong shape in the transcript is ignored", () => {
 
 import { contextText, MAX_CONTEXT_CHARS } from "../src/engine.ts";
 
-test("contextText strips Pi's wrapper, keeps file tags, and caps the length", () => {
-	const section = `<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path="/h/AGENTS.md">\nRooms: salon, chambre\n</project_instructions>\n</project_context>`;
-	const t = contextText(section);
+const file = (path: string, body: string) => `<project_instructions path="${path}">\n${body}\n</project_instructions>`;
+const wrap = (...files: string[]) =>
+	`<project_context>\nProject-specific instructions and guidelines:\n\n${files.join("\n\n")}\n</project_context>`;
+
+test("contextText sends only files inside the project, not global or ancestor files", () => {
+	const section = wrap(
+		file("/home/u/.pi/agent/AGENTS.md", "GLOBAL secret"),
+		file("/home/u/AGENTS.md", "ANCESTOR me@example.com"),
+		file("/home/u/house/AGENTS.md", "Rooms: salon, chambre"),
+		file("/home/u/house/sub/CLAUDE.md", "Playlists: jazz"),
+	);
+	const t = contextText(section, "/home/u/house");
 	assert.match(t, /^Context from the user's instruction files/);
-	assert.match(t, /<project_instructions path="\/h\/AGENTS.md">\nRooms: salon, chambre/);
-	assert.doesNotMatch(t, /project_context|Project-specific/);
-	assert.equal(contextText(undefined), "");
-	assert.equal(contextText("<project_context>\n</project_context>"), "");
-	assert.ok(contextText(`<project_context>${"x".repeat(MAX_CONTEXT_CHARS * 2)}</project_context>`).length < MAX_CONTEXT_CHARS + 200);
+	assert.match(t, /<project_instructions path="\/home\/u\/house\/AGENTS.md">\nRooms: salon, chambre/);
+	assert.match(t, /Playlists: jazz/);
+	assert.doesNotMatch(t, /GLOBAL|ANCESTOR|project_context|Project-specific/);
+	assert.ok(t.indexOf("Rooms") < t.indexOf("Playlists"), "keeps Pi's order");
+	assert.equal(contextText(section, "/elsewhere"), "");
+	assert.equal(contextText(section, "/home/u/housex"), "");
+	assert.equal(contextText(undefined, "/"), "");
+	assert.equal(contextText(wrap(), "/home/u/house"), "");
+});
+
+test("contextText caps the length keeping the innermost project file and marks the cut", () => {
+	const big = "x".repeat(MAX_CONTEXT_CHARS);
+	const section = wrap(
+		file("/home/u/AGENTS.md", "ANCESTOR"),
+		file("/p/AGENTS.md", `ROOT ${big}`),
+		file("/p/inner/AGENTS.md", "INNER rooms"),
+	);
+	const t = contextText(section, "/p");
+	assert.match(t, /INNER rooms/);
+	assert.match(t, /ROOT x/);
+	assert.match(t, /\[… cut: \d+ more characters of \/p\/AGENTS.md not sent\]/);
+	assert.doesNotMatch(t, /ANCESTOR/);
+	assert.ok(t.length < MAX_CONTEXT_CHARS + 300);
 });
