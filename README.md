@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="instinct: Pi as a tool-calling engine. &quot;lights off in the bedroom&quot; becomes lights(room: chambre, on: false)" width="100%">
+  <img src="assets/banner.svg" alt="instinct: Pi as a tool-calling engine. &quot;lights off in the bedroom&quot; becomes lights(room: bedroom, on: false)" width="100%">
 </p>
 
 <p align="center">
@@ -14,8 +14,8 @@ chat model: an extraction model (Cloudflare Clairic) reads the request, picks on
 arguments. Pi runs the tool, and the turn ends with a one-line report.
 
 ```
-> baisse le son du salon à 20
-  speaker speaker="salon" action="volume" level=20
+> turn the living room speaker down to 20
+  speaker speaker="living-room" action="volume" level=20
   ✓ speaker: ok
 ```
 
@@ -78,7 +78,7 @@ can be added later as `instinct/<model>`.
 
 - Use **enums** for every closed choice (rooms, devices, actions). Free text is where mistakes happen.
 - Put **example phrasings** in the tool description, in the languages you use, for example
-  `Examples: "baisse le son à 20", "moins fort", "next song"`. In testing, this one change took Clairic Flash
+  `Examples: "volume to 20", "a bit quieter", "next song"`. In testing, this one change took Clairic Flash
   from 22/26 to 26/26 on the first test set.
 - Say what the tool is **not** for when two tools are close (for example "Not for volume" on a music
   routine).

@@ -20,8 +20,8 @@
   <text x="84" y="176" class="n">1 · REQUEST</text>
   <text x="84" y="212" class="t">You say</text>
   <rect class="well" x="84" y="234" width="232" height="84" rx="10"/>
-  <text x="102" y="268" class="m" fill="#dfe1e4">"baisse le son</text>
-  <text x="102" y="294" class="m" fill="#dfe1e4"> du salon à 20"</text>
+  <text x="102" y="268" class="m" fill="#dfe1e4">"turn the living</text>
+  <text x="102" y="294" class="m" fill="#dfe1e4"> room down to 20"</text>
 
   <rect class="hot" x="390" y="140" width="500" height="460" rx="16"/>
   <text x="414" y="176" class="n" textLength="380" lengthAdjust="spacingAndGlyphs">2 · EXTRACTION · CLAIRIC · ~0.4 s</text>
@@ -30,7 +30,7 @@
     <text x="414" y="254" fill="#7e888e">field</text><text x="640" y="254" fill="#7e888e">answer</text><text x="800" y="254" fill="#7e888e">conf.</text>
     <line x1="414" y1="266" x2="866" y2="266" stroke="#3a4247"/>
     <text x="414" y="298" fill="#a798d7">tool</text><text x="640" y="298" fill="#68b78d">speaker</text><text x="800" y="298" fill="#dfe1e4">0.99</text>
-    <text x="414" y="332" fill="#dfe1e4">speaker.speaker</text><text x="640" y="332" fill="#68b78d">salon</text><text x="800" y="332" fill="#dfe1e4">0.99</text>
+    <text x="414" y="332" fill="#dfe1e4">speaker.speaker</text><text x="640" y="332" fill="#68b78d">living-room</text><text x="800" y="332" fill="#dfe1e4">0.99</text>
     <text x="414" y="366" fill="#dfe1e4">speaker.action</text><text x="640" y="366" fill="#68b78d">volume</text><text x="800" y="366" fill="#dfe1e4">0.97</text>
     <text x="414" y="400" fill="#dfe1e4">speaker.level</text><text x="640" y="400" fill="#68b78d">20</text><text x="800" y="400" fill="#dfe1e4">0.99</text>
     <text x="414" y="434" fill="#5b6468">lights.room</text><text x="640" y="434" fill="#5b6468">null</text>
@@ -45,7 +45,7 @@
   <text x="964" y="176" class="n">3 · TOOL CALL</text>
   <text x="964" y="212" class="t">Pi runs it</text>
   <rect class="well" x="964" y="234" width="232" height="84" rx="10"/>
-  <text x="982" y="268" class="m" fill="#69add0">speaker(salon,</text>
+  <text x="982" y="268" class="m" fill="#69add0">speaker(living-room,</text>
   <text x="982" y="294" class="m" fill="#69add0">  volume, 20)</text>
 
   <rect class="card" x="940" y="390" width="280" height="210" rx="16"/>

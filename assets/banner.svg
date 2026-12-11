@@ -14,6 +14,6 @@
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19">
     <text x="418" y="307" fill="#a5aab0" textLength="300" lengthAdjust="spacingAndGlyphs">"lights off in the bedroom"</text>
     <text x="742" y="307" fill="#cd9a22">→</text>
-    <text x="782" y="307" fill="#68b78d" textLength="400" lengthAdjust="spacingAndGlyphs">lights(room: chambre, on: false)</text>
+    <text x="782" y="307" fill="#68b78d" textLength="400" lengthAdjust="spacingAndGlyphs">lights(room: bedroom, on: false)</text>
   </g>
 </svg>
