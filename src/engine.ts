@@ -85,7 +85,6 @@ function toField(prop: unknown, instructions: string): { spec: FieldSpec; kind: 
 	return undefined;
 }
 
-/** Whether the engine can fill every required argument of a tool with this parameter schema. */
 /** The required argument names and the properties of a tool's parameter schema. */
 function schemaParts(parameters: unknown): { required: Set<string>; properties: [string, unknown][] } {
 	const schema = asRecord(parameters);
@@ -93,6 +92,7 @@ function schemaParts(parameters: unknown): { required: Set<string>; properties: 
 	return { required, properties: Object.entries(asRecord(schema.properties)) };
 }
 
+/** Whether the engine can fill every required argument of a tool with this parameter schema. */
 export function mappable(parameters: unknown): boolean {
 	const { required, properties } = schemaParts(parameters);
 	return properties.every(([arg, prop]) => !required.has(arg) || toField(prop, "") !== undefined);
