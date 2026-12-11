@@ -2,8 +2,8 @@
 
 ## [Unreleased]
 
-- The model now sees the project's own AGENTS.md / CLAUDE.md files (inside the session folder; global and
-  parent-folder files are never sent) before every request, so a repo can describe
+- The model now sees the project's own AGENTS.md / CLAUDE.md files (files of the project: the git repo around the
+  folder Pi runs in, never the home folder or Pi's agent folder) before every request, so a repo can describe
   rooms, devices and playlists. Turn off with `"contextFiles": false` or `PI_INSTINCT_CONTEXT_FILES=0`.
 - Development: strict TypeScript check (`npm run typecheck`) and Biome (`npm run lint`); `npm run check` runs both
   and the tests.

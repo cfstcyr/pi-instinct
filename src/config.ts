@@ -5,7 +5,7 @@
  *
  * Env: PI_INSTINCT_CONTEXT_FILES=0, PI_INSTINCT_TOOLS (comma list), PI_INSTINCT_MIN_CONFIDENCE, PI_INSTINCT_LANGUAGES, PI_INSTINCT_DRY_RUN=1, PI_INSTINCT_DEBUG=1.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { isRecord } from "./engine.ts";
@@ -22,6 +22,29 @@ export interface InstinctConfig {
 }
 
 export const agentDir = () => process.env.PI_CODING_AGENT_DIR ?? path.join(homedir(), ".pi", "agent");
+/** Realpath when the path exists, else the resolved path. */
+export function realOr(p: string): string {
+	try {
+		return realpathSync(p);
+	} catch {
+		return path.resolve(p);
+	}
+}
+
+/** Where AGENTS.md / CLAUDE.md files may be sent from: the git root around `cwd` (else `cwd`), minus agent dir and home. */
+export function contextScope(cwd: string) {
+	const start = realOr(cwd);
+	let root = start;
+	for (let dir = start; ; dir = path.dirname(dir)) {
+		if (existsSync(path.join(dir, ".git"))) {
+			root = dir;
+			break;
+		}
+		if (path.dirname(dir) === dir) break;
+	}
+	return { root, agentDir: realOr(agentDir()), home: realOr(homedir()), real: realOr };
+}
+
 export const globalFile = () => path.join(agentDir(), "instinct.json");
 export const projectFile = (cwd: string) => path.join(cwd, ".pi", "instinct.json");
 

@@ -13,7 +13,7 @@ import {
 	type ToolCall,
 	type TranscriptContext,
 } from "@earendil-works/pi-ai";
-import { type InstinctConfig, loadConfig, requestTimeoutMs } from "./config.ts";
+import { contextScope, type InstinctConfig, loadConfig, requestTimeoutMs } from "./config.ts";
 import { buildFields, type Call, contextText, formatCall, isFailure, resultText, summarize } from "./engine.ts";
 import { encodePlan, type Plan } from "./plan.ts";
 import { type Done, type Engine, planMessage, planNext } from "./planner.ts";
@@ -124,7 +124,9 @@ function makeEngine(req: Request): Engine & { usable: ReturnType<typeof buildFie
 		usable,
 		usage: { input: 0 },
 		timeoutMs: requestTimeoutMs(),
-		context: config.contextFiles ? contextText(getCurrentSystemMessage(req.messages)?.sections?.project_context, req.deps.getCwd()) : "",
+		context: config.contextFiles
+			? contextText(getCurrentSystemMessage(req.messages)?.sections?.project_context, contextScope(req.deps.getCwd()))
+			: "",
 	};
 }
 

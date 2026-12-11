@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { loadConfig, saveTools, writableFile } from "../src/config.ts";
+import { contextScope, loadConfig, saveTools, writableFile } from "../src/config.ts";
+import { contextText } from "../src/engine.ts";
 
 const home = mkdtempSync(path.join(tmpdir(), "instinct-"));
 const proj = mkdtempSync(path.join(tmpdir(), "instinct-proj-"));
@@ -47,4 +48,60 @@ test("saveTools keeps other settings", () => {
 test("invalid JSON names the file", () => {
 	writeFileSync(path.join(proj, ".pi/instinct.json"), "{nope");
 	assert.throws(() => loadConfig(proj), /instinct\.json is not valid JSON/);
+});
+
+const block = (p: string, body: string) => `<project_instructions path="${p}">\n${body}\n</project_instructions>`;
+
+test("contextScope: cwd = home sends nothing from home or the agent dir", () => {
+	const fakeHome = mkdtempSync(path.join(tmpdir(), "instinct-home-"));
+	const agent = path.join(fakeHome, ".pi", "agent");
+	mkdirSync(agent, { recursive: true });
+	mkdirSync(path.join(fakeHome, ".git"));
+	const saved = [process.env.HOME, process.env.PI_CODING_AGENT_DIR];
+	process.env.HOME = fakeHome;
+	delete process.env.PI_CODING_AGENT_DIR;
+	try {
+		const section = [block(path.join(agent, "AGENTS.md"), "GLOBAL"), block(path.join(fakeHome, "AGENTS.md"), "HOMEFILE")].join("\n");
+		assert.equal(contextText(section, contextScope(fakeHome)), "");
+		mkdirSync(path.join(fakeHome, "house"));
+		const t = contextText(
+			`${section}\n${block(path.join(fakeHome, "house", "AGENTS.md"), "Rooms")}`,
+			contextScope(path.join(fakeHome, "house")),
+		);
+		assert.match(t, /Rooms/);
+		assert.doesNotMatch(t, /GLOBAL|HOMEFILE/);
+	} finally {
+		process.env.HOME = saved[0];
+		process.env.PI_CODING_AGENT_DIR = saved[1];
+	}
+});
+
+test("contextScope: subfolder of a git repo sends the root file; agent dir inside the repo is skipped", () => {
+	const repo = mkdtempSync(path.join(tmpdir(), "instinct-repo-"));
+	writeFileSync(path.join(repo, ".git"), "gitdir: elsewhere\n");
+	mkdirSync(path.join(repo, "sub"));
+	mkdirSync(path.join(repo, "agent"));
+	const saved = process.env.PI_CODING_AGENT_DIR;
+	process.env.PI_CODING_AGENT_DIR = path.join(repo, "agent");
+	try {
+		const scope = contextScope(path.join(repo, "sub"));
+		const t = contextText(
+			[block(path.join(repo, "AGENTS.md"), "ROOTFILE"), block(path.join(repo, "agent", "AGENTS.md"), "GLOBAL")].join("\n"),
+			scope,
+		);
+		assert.match(t, /ROOTFILE/);
+		assert.doesNotMatch(t, /GLOBAL/);
+	} finally {
+		process.env.PI_CODING_AGENT_DIR = saved;
+	}
+});
+
+test("contextScope: no git root means scope = cwd", () => {
+	const dir = mkdtempSync(path.join(tmpdir(), "instinct-nogit-"));
+	mkdirSync(path.join(dir, "sub"));
+	const scope = contextScope(path.join(dir, "sub"));
+	assert.equal(scope.root, path.join(scope.real(dir), "sub"));
+	const t = contextText([block(path.join(dir, "AGENTS.md"), "PARENT"), block(path.join(dir, "sub", "AGENTS.md"), "OWN")].join("\n"), scope);
+	assert.match(t, /OWN/);
+	assert.doesNotMatch(t, /PARENT/);
 });

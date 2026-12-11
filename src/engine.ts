@@ -2,7 +2,7 @@
  * Pure logic: tool schemas -> extraction fields (Clairic field specs), and answers -> a decision.
  * Only Node built-in imports, so plain Node can test it.
  */
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
 export const NONE = "none";
 
@@ -327,20 +327,42 @@ export function dedupe(calls: (Call | undefined)[]): Call[] {
 /** Longest context text sent; every request carries it, so it costs tokens on each call. */
 export const MAX_CONTEXT_CHARS = 12_000;
 
+/** Where context files may come from. Paths should already be realpaths; `real` maps each file path. */
+export type ContextScope = {
+	/** Git root around the session folder, else the session folder. */
+	root: string;
+	/** Pi's agent folder: never sent. */
+	agentDir: string;
+	/** Home folder: a file directly in it, or above it, is never sent. */
+	home: string;
+	/** Realpath of a file path (identity by default). */
+	real?: (path: string) => string;
+};
+
+/** True when `child` is `parent` or inside it. */
+export function within(parent: string, child: string): boolean {
+	const rel = relative(parent, child);
+	return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
 /**
  * Pi's `project_context` prompt section -> text for the model, or "".
- * Only files inside `cwd` (the project) are kept: the global agent-dir file and ancestor AGENTS.md / CLAUDE.md
- * (e.g. ~/AGENTS.md) may hold private details and must not go to the extraction API.
+ * Only files of the project are kept: inside `scope.root`, never inside the agent folder, and never in the
+ * home folder itself or above it (e.g. ~/AGENTS.md may hold private details and must not go to the extraction API).
  * The cap keeps the innermost files first; a cut file ends with a visible marker.
  */
-export function contextText(section: string | null | undefined, cwd: string): string {
-	const root = resolve(cwd);
+export function contextText(section: string | null | undefined, scope: ContextScope): string {
+	const real = scope.real ?? ((p: string) => p);
+	const root = resolve(scope.root);
 	const files = [...(section ?? "").matchAll(/<project_instructions path="([^"]*)">[\s\S]*?<\/project_instructions>/g)]
-		.map((m, i) => ({ i, path: resolve(root, m[1]), text: m[0] }))
-		.filter((f) => {
-			const rel = relative(root, f.path);
-			return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
-		});
+		.map((m, i) => ({ i, path: real(resolve(root, m[1])), text: m[0] }))
+		.filter(
+			(f) =>
+				f.path !== root &&
+				within(root, f.path) &&
+				!within(resolve(scope.agentDir), f.path) &&
+				!within(dirname(f.path), resolve(scope.home)),
+		);
 	let left = MAX_CONTEXT_CHARS;
 	const kept: { i: number; text: string }[] = [];
 	for (const f of [...files].sort((x, y) => y.path.split(sep).length - x.path.split(sep).length || y.i - x.i)) {

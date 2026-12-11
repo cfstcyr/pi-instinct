@@ -200,16 +200,17 @@ test("contextText sends only files inside the project, not global or ancestor fi
 		file("/home/u/house/AGENTS.md", "Rooms: salon, chambre"),
 		file("/home/u/house/sub/CLAUDE.md", "Playlists: jazz"),
 	);
-	const t = contextText(section, "/home/u/house");
+	const sc = (root: string) => ({ root, agentDir: "/home/u/.pi/agent", home: "/home/u" });
+	const t = contextText(section, sc("/home/u/house"));
 	assert.match(t, /^Context from the user's instruction files/);
 	assert.match(t, /<project_instructions path="\/home\/u\/house\/AGENTS.md">\nRooms: salon, chambre/);
 	assert.match(t, /Playlists: jazz/);
 	assert.doesNotMatch(t, /GLOBAL|ANCESTOR|project_context|Project-specific/);
 	assert.ok(t.indexOf("Rooms") < t.indexOf("Playlists"), "keeps Pi's order");
-	assert.equal(contextText(section, "/elsewhere"), "");
-	assert.equal(contextText(section, "/home/u/housex"), "");
-	assert.equal(contextText(undefined, "/"), "");
-	assert.equal(contextText(wrap(), "/home/u/house"), "");
+	assert.equal(contextText(section, sc("/elsewhere")), "");
+	assert.equal(contextText(section, sc("/home/u/housex")), "");
+	assert.equal(contextText(undefined, sc("/")), "");
+	assert.equal(contextText(wrap(), sc("/home/u/house")), "");
 });
 
 test("contextText caps the length keeping the innermost project file and marks the cut", () => {
@@ -219,10 +220,24 @@ test("contextText caps the length keeping the innermost project file and marks t
 		file("/p/AGENTS.md", `ROOT ${big}`),
 		file("/p/inner/AGENTS.md", "INNER rooms"),
 	);
-	const t = contextText(section, "/p");
+	const t = contextText(section, { root: "/p", agentDir: "/home/u/.pi/agent", home: "/home/u" });
 	assert.match(t, /INNER rooms/);
 	assert.match(t, /ROOT x/);
 	assert.match(t, /\[… cut: \d+ more characters of \/p\/AGENTS.md not sent\]/);
 	assert.doesNotMatch(t, /ANCESTOR/);
 	assert.ok(t.length < MAX_CONTEXT_CHARS + 300);
+});
+
+test("contextText never sends home-folder or agent-dir files, even inside the scope", () => {
+	const section = wrap(
+		file("/home/u/.pi/agent/AGENTS.md", "GLOBAL"),
+		file("/home/u/AGENTS.md", "HOMEFILE"),
+		file("/AGENTS.md", "ABOVE"),
+		file("/home/u/house/AGENTS.md", "Rooms"),
+	);
+	const t = contextText(section, { root: "/", agentDir: "/home/u/.pi/agent", home: "/home/u" });
+	assert.match(t, /Rooms/);
+	assert.doesNotMatch(t, /GLOBAL|HOMEFILE|ABOVE/);
+	assert.equal(contextText(wrap(file("/home/u/AGENTS.md", "H")), { root: "/home/u", agentDir: "/x", home: "/home/u" }), "");
+	assert.equal(contextText(wrap(file("/p/..x/AGENTS.md", "DOTS")), { root: "/p", agentDir: "/x", home: "/h" }).includes("DOTS"), true);
 });
