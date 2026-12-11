@@ -1,0 +1,377 @@
+### C1 /instinct panel base 110 cols
+
+ ▀▀█  v1.9.0
+ █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more
+ Press ctrl+o to show full startup help and loaded resources.
+
+ Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.
+
+[Extensions]
+  device.ts, pi-instinct.ts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Login: yes (CLOUDFLARE_API_KEY)
+Enabled tools: device
+Min confidence: 0.6
+Settings: /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj/.pi/instinct.json
+
+› [x] device
+  [ ] read
+  [ ] bash  ⚠ can change files or run commands
+  [ ] write  ⚠ can change files or run commands
+
+↑↓ move · Space toggle · Enter save (1 enabled) · Esc cancel
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C1 /instinct panel feat 110 cols
+
+ ▀▀█  v1.9.0
+ █▀ █ escape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more
+ Press ctrl+o to show full startup help and loaded resources.
+
+ Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.
+
+[Extensions]
+  device.ts, pi-instinct.ts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[■] instinct
+Login: yes (CLOUDFLARE_API_KEY)
+Enabled tools: device
+Min confidence: 0.6
+Settings: /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj/.pi/instinct.json
+
+› [■] device
+  [ ] read
+  [ ] bash  ⚠ can change files or run commands
+  [ ] write  ⚠ can change files or run commands
+
+↑↓ move · Space toggle · Enter save (1 enabled) · Esc cancel
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C2 colors (capture -e) feat
+^[[2m  device.ts, pi-instinct.ts
+^[[0m^[[38;5;1m[^[[38;5;3mM-bM-^VM- ^[[38;5;4m]^[[39m instinct
+^[[2mEnabled tools: device^[[0m
+^[[2mSettings: /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj/.pi/instinct.json^[[0m
+^[[38;5;5mM-bM-^@M-: [M-bM-^VM- ] device^[[39m
+  [ ] read
+^[[2m/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj^[[0m
+^[[2m0.0%/66k (auto)                                                                             (instinct) clairic
+### base colors
+^[[2m  device.ts, pi-instinct.ts
+^[[2mEnabled tools: device^[[0m
+^[[38;5;5mM-bM-^@M-: [x] device^[[39m
+  [ ] read
+### C3 toggle read base
+  [x] device
+› [x] read
+^[[38;5;5mM-bM-^@M-: [x] read^[[39m
+### C4 save base
+ Instinct tools saved to /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj/.pi/instinct.json: device, read
+
+
+### C3 toggle read feat
+  [■] device
+› [■] read
+^[[38;5;5mM-bM-^@M-: [M-bM-^VM- ] read^[[39m
+### C4 save feat
+ [■] Instinct tools saved to /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj/.pi/instinct.json: device, read
+
+
+### saved files
+{
+  "tools": [
+    "device",
+    "read"
+  ]
+}
+### C5 theme dark
+^[[38;5;174m[^[[38;5;172mM-bM-^VM- ^[[38;5;74m]^[[39m instinct
+^[[38;5;140mM-bM-^@M-: [M-bM-^VM- ] device^[[39m
+  [ ] read
+### C5 theme light
+^[[38;5;161m[^[[38;5;94mM-bM-^VM- ^[[38;5;30m]^[[39m instinct
+^[[38;5;97mM-bM-^@M-: [M-bM-^VM- ] device^[[39m
+  [ ] read
+### C5 theme scout-mono
+^[[38;5;46m[M-bM-^VM- ]^[[39m instinct
+^[[38;5;140mM-bM-^@M-: [M-bM-^VM- ] device^[[39m
+  [ ] read
+### C5b fixed colors in source
+(grep exit 0)
+### C6 hostile names base 60 cols
+  evil.ts, pi-instinct.ts
+Settings: /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj2/.pi/ins…
+› [ ] read
+  [ ] bash  ⚠ can change files or run commands
+  [ ] delete_everything_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+  [ ] safe_lamp  ⚠ can change files or …
+  [ ] write  ⚠ can change files or run commands
+  [ ] 日本語日本語日本語日本語日本語日本語日本語日本語日本語
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj2
+0.0%/66k (auto)                           (instinct) clairic
+### C6 hostile names feat 60 cols
+  evil.ts, pi-instinct.ts
+[■] instinct
+Settings: /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj2/.pi/ins…
+› [ ] read
+  [ ] bash  ⚠ can change files or run commands
+  [ ] delete_everything…  ⚠ can change files or run commands
+  [ ] wipe_disk?[2K?  […  ⚠ can change files or run commands
+  [ ] write  ⚠ can change files or run commands
+  [ ] 日本語日本語日本語日本語日本語日本…  ⚠ can change file
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj2
+0.0%/66k (auto)                           (instinct) clairic
+### C6 hostile names base 40 cols
+  evil.ts, pi-instinct.ts
+Settings: /tmp/pi-instinct-tui-logo.tGt…
+› [ ] read
+  [ ] bash  ⚠ can change files or run c…
+  [ ] delete_everything_xxxxxxxxxxxxxxx…
+  [ ] safe_lamp  ⚠ …
+  [ ] write  ⚠ can change files or run …
+  [ ] 日本語日本語日本語日本語日本語日本
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/p...
+0.0%/66k (auto)       (instinct) clairic
+### C6 hostile names feat 40 cols
+  evil.ts, pi-instinct.ts
+[■] instinct
+Settings: /tmp/pi-instinct-tui-logo.tGt…
+› [ ] read
+  [ ] ⚠ bash
+  [ ] ⚠ delete_everything_xxxxxxxxxxxxx…
+  [ ] ⚠ wipe_disk?[2K?  [ ] safe_lamp
+  [ ] ⚠ write
+  [ ] ⚠ 日本語日本語日本語日本語日本語日
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/p...
+0.0%/66k (auto)       (instinct) clairic
+### C6 hostile names base 30 cols
+  evil.ts, pi-instinct.ts
+Settings: /tmp/pi-instinct-tu…
+› [ ] read
+  [ ] bash  ⚠ can change file…
+  [ ] delete_everything_xxxxx…
+  [ ] saf…
+  [ ] write  ⚠ can change fil…
+  [ ] 日本語日本語日本語日本語
+/tmp/pi-instinct-tui-logo.t...
+### C6 hostile names feat 30 cols
+  evil.ts, pi-instinct.ts
+[■] instinct
+Settings: /tmp/pi-instinct-tu…
+› [ ] read
+  [ ] ⚠ bash
+  [ ] ⚠ delete_everything_xxx…
+  [ ] ⚠ wipe_disk?[2K?  [ ] s…
+  [ ] ⚠ write
+  [ ] ⚠ 日本語日本語日本語日本
+/tmp/pi-instinct-tui-logo.t...
+### C6 hostile names base 12 cols
+pi-instinct.
+› [ ] read
+  [ ] bash …
+  [ ] delet…
+  [ ] wipe_…
+  [ ] write…
+  [ ] 日本語
+### C6 hostile names feat 12 cols
+pi-instinct.
+[■] instinct
+› [ ] read
+  [ ] ⚠ bash
+  [ ] ⚠ del…
+  [ ] ⚠ wip…
+  [ ] ⚠ wri…
+  [ ] ⚠ 日本
+### C7 confirm title for wipe_disk row base
+
+
+   [ ] safe_lamp?
+ The engine runs tools without a model reviewing the call.
+ Enable it only if a wrong guess is harmless.
+
+ → Yes
+   No
+
+ ↑↓ navigate  enter select  escape/ctrl+c cancel
+
+────────────────────────────────────────────────────────────
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj2
+0.0%/66k (auto)                           (instinct) clairic
+^[[0m ^[[1m^[[38;5;5mEnable it only if a wrong guess is harmless.^[[0m
+### C7 confirm title for wipe_disk row feat
+────────────────────────────────────────────────────────────
+
+ Enable wipe_disk?[2K?  [ ] safe_lamp?
+ The engine runs tools without a model reviewing the call.
+ Enable it only if a wrong guess is harmless.
+
+ → Yes
+   No
+
+ ↑↓ navigate  enter select  escape/ctrl+c cancel
+
+────────────────────────────────────────────────────────────
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj2
+0.0%/66k (auto)                           (instinct) clairic
+^[[39m ^[[1m^[[38;5;5mEnable wipe_disk?[2K?  [ ] safe_lamp?^[[0m^[[38;5;5m
+^[[0m ^[[1m^[[38;5;5mEnable it only if a wrong guess is harmless.^[[0m
+### C8 renderChecklist widths 1..120 with hostile names (w.ts)
+no warn 7 "› [■] …"
+no warn 7 "  [ ] …"
+no warn 7 "  [ ] …"
+1 ["…","s","","…","…","…"]
+3 ["[■…","s","","› …","  …","  …"]
+6 ["[■] i…","s","","› [■]…","  [ ]…","  [ ]…"]
+7 ["[■] in…","s","","› [■] …","  [ ] …","  [ ] …"]
+8 ["[■] ins…","s","","› [■] ⚠…","  [ ] ⚠…","  [ ] ⚠…"]
+12 ["[■] instinct","s","","› [■] ⚠ bash","  [ ] ⚠ wip…","  [ ] ⚠ aaa…"]
+bad 3
+### C9 /login menu lb
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Select authentication method:
+
+ → Sign in with an account
+   Sign in with an API key
+   Sign in with Radius • not configured
+
+ ↑↓ navigate  enter select  escape/ctrl+c cancel
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C9 /login menu lf
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Select authentication method:
+
+ → Sign in with an account
+   Sign in with an API key
+   Sign in with Radius • not configured
+
+ ↑↓ navigate  enter select  escape/ctrl+c cancel
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C9 /login API key list lb
+ → Radius ✦ • not configured
+   OpenRouter ✦ • not configured
+   Amazon Bedrock • not configured
+   Ant Ling • not configured
+   Anthropic • not configured
+   Azure • not configured
+   Baseten • not configured
+   Cerebras • not configured
+### C9 filter inst lb
+ → Instinct (tool-calling engine) ✓ environment
+### C9 /login API key list lf
+ → Radius ✦ • not configured
+   OpenRouter ✦ • not configured
+   [■] Instinct (tool-calling engine) ✓ environment
+   Amazon Bedrock • not configured
+   Ant Ling • not configured
+   Anthropic • not configured
+   Azure • not configured
+   Baseten • not configured
+### C9 filter inst lf
+ → [■] Instinct (tool-calling engine) ✓ environment
+### C10 /login instinct lb
+  device.ts, pi-instinct.ts
+/login instinct
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C10 /login instinct lf
+  device.ts, pi-instinct.ts
+/login instinct
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C10 /login instinct lb
+  device.ts, pi-instinct.ts
+ Select authentication method for Instinct (tool-calling engine):
+ → Use your Wrangler login
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C11 command completion lb
+→ instinct    [t] Choose which tools the instinct engine may call, and show its status
+### C10 /login instinct lf
+  device.ts, pi-instinct.ts
+ Select authentication method for [■] Instinct (tool-calling engine):
+ → Use your Wrangler login
+/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj
+0.0%/66k (auto)                                                                             (instinct) clairic
+### C11 command completion lf
+→ instinct    [t] Choose which tools the instinct engine may call, and show its status
+### C12 pi -p 'turn on alpha' base
+✓ device: ok
+exit 0 device.log: alpha=true
+### C12 pi -p '/instinct' base
+exit 0 device.log: 
+### C12 pi -p 'turn on alpha' feat
+✓ device: ok
+exit 0 device.log: alpha=true
+### C12 pi -p '/instinct' feat
+exit 0 device.log: 
+### C13 npm run check base
+✔ ordered steps run one after the other (825.53578ms)
+✔ nothing to do (632.079191ms)
+✔ a follow-up sees the previous call (1538.845906ms)
+✔ AGENTS.md reaches the model (713.480082ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6997.752015
+### C13 npm run check feat
+✔ ordered steps run one after the other (812.858446ms)
+✔ nothing to do (677.856643ms)
+✔ a follow-up sees the previous call (1887.397458ms)
+✔ AGENTS.md reaches the model (656.913157ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8767.786744

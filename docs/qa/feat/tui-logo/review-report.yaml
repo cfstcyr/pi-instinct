@@ -1,0 +1,12 @@
+reviewed: 55a8967 against base 272b4b2
+verdict: pass
+findings:
+  - id: R1
+    where: extensions/pi-instinct.ts:79
+    what: Tool names in `statusText` (`config.tools`, drawn in the `/instinct` panel header) and in the post-save `ctx.ui.notify` at line 100 (`[...chosen]`) are interpolated raw without `displayName`.
+    kind: security
+    impact: If a project's `.pi/instinct.json` or an enabled MCP tool contains control or format characters (ANSI escapes, `\r`, `\n`, bidi overrides), opening `/instinct` or saving writes them unsanitized to the TUI status block or save notice.
+    origin: before
+    fix: Pass each tool name through `displayName` in `statusText` (or sanitize status lines in `renderChecklist`) and in the post-save `ctx.ui.notify` call.
+    effort: small
+    worth: defer
