@@ -1,0 +1,17 @@
+{
+  "name": "pi-intent",
+  "version": "0.1.0",
+  "description": "Pi provider that turns Pi into a tool-calling engine: an extraction model (Cloudflare Clairic) picks the tool and its arguments, no chat LLM.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Charles-François St-Cyr",
+  "repository": { "type": "git", "url": "git+https://github.com/cfstcyr/pi-intent.git" },
+  "homepage": "https://github.com/cfstcyr/pi-intent",
+  "keywords": ["pi-package", "pi-extension", "provider", "tool-calling", "cloudflare", "workers-ai", "clairic", "home-automation"],
+  "files": ["src", "extensions", "README.md", "CHANGELOG.md", "LICENSE"],
+  "pi": { "extensions": ["./extensions/pi-intent.ts"] },
+  "engines": { "node": ">=22.19.0" },
+  "scripts": { "test": "node --test test/*.test.ts", "eval": "node test/eval.mjs" },
+  "peerDependencies": { "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*" },
+  "peerDependenciesMeta": { "@earendil-works/pi-ai": { "optional": true }, "@earendil-works/pi-coding-agent": { "optional": true } }
+}

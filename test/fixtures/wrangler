@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake wrangler for tests. FAKE_WRANGLER=ok|nologin
+[ "$FAKE_WRANGLER" = nologin ] && { echo "Not logged in" >&2; exit 1; }
+echo '{"type":"oauth","token":"tok-'"${FAKE_TOKEN:-1}"'"}'

@@ -1,0 +1,18 @@
+### 08:01:27 USER: mets le volume de la cuisine à 25
+MODEL → tool call speaker {"speaker":"cuisine","action":"volume","level":25}
+TOOL RESULT: {"ok":true,"speaker":"cuisine","state":"idle","volume":25,"playing":null} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+ENGINE REPLY: ✓ speaker: ok
+### 08:01:30 USER: remets le volume de la cuisine à 29
+MODEL → tool call speaker {"speaker":"cuisine","action":"volume","level":29}
+TOOL RESULT: {"ok":true,"speaker":"cuisine","state":"idle","volume":29,"playing":null} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+ENGINE REPLY: ✓ speaker: ok
+### 08:01:32 USER: éteins la lumière de la cuisine
+MODEL → tool call lights {"room":"cuisine","on":false}
+TOOL RESULT: {"room":"cuisine","want":"off","ok":false,"report":[{"name":"Lumière Cuisinière","domain":"light","command":"accepted","state":"on","status":"unconfirmed"}]} | nested: home_assistant__intent__HassTurnOff=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok
+ENGINE REPLY: ✗ lights: failed, Lumière Cuisinière: unconfirmed
+### 08:01:35 USER: allume la cuisine à 30%
+MODEL → tool call lights {"room":"cuisine","on":true,"brightness":30}
+TOOL RESULT: {"room":"cuisine","want":"on","ok":true,"report":[{"name":"Lumière Cuisinière","domain":"light","command":"accepted","state":"on","status":"confirmed"}]} | nested: home_assistant__light__HassLightSet=ok, home_assistant__homeassistant__GetLiveContext=ok
+ENGINE REPLY: ✓ lights: ok
+### 08:01:38 USER: quelle heure est-il ?
+ENGINE REPLY: No tool matches this request. Tools: lights, speaker, routine.
