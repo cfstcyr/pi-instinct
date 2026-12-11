@@ -50,6 +50,22 @@ pi install git:github.com/cfstcyr/pi-instinct
 2. **Pick the model:** `/model instinct/clairic`.
 3. **Choose the tools** the engine may call: `/instinct`. It lists the active tools whose arguments it can fill
    and saves your choice.
+4. **Describe your home (optional)** in an `AGENTS.md` (or `CLAUDE.md`) at the root of the project. The
+   model reads it before every request, so it can map your own names to the tools' values. Write short facts,
+   not instructions: what each name means, in the words you say. Use the exact enum values of your tools.
+
+   ```markdown
+   # Home
+
+   - Rooms: "the den" or "living room" = `salon`, "the bunker" = `cuisine`, "the kid's room" = `chambre`.
+   - The reading lamp is in the `salon`.
+   - Playlists: "Grandma's mix" = routine `soiree-lac-emeraude`; "something calm" = routine `jazz-doux`.
+   - "Bedtime" means: lights off everywhere, then the `chambre` speaker at 5.
+   ```
+
+   Only the project's own files are sent to Cloudflare, never `~/AGENTS.md` or `~/.pi/agent/AGENTS.md`. Keep the
+   file small (up to 12,000 characters are sent), and leave secrets out of it. It can't add choices: a name
+   that isn't an enum value of a tool still can't be picked.
 
 ## Models
 
