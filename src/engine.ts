@@ -320,6 +320,28 @@ export function dedupe(calls: (Call | undefined)[]): Call[] {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Context files
+// ---------------------------------------------------------------------------------------------
+
+/** Longest context text sent; every request carries it, so it costs tokens on each call. */
+export const MAX_CONTEXT_CHARS = 12_000;
+
+/**
+ * Pi's `project_context` prompt section (AGENTS.md / CLAUDE.md files) -> text for the model, or "".
+ * Pi wraps it in <project_context> with a heading; the per-file tags stay so the model sees the paths.
+ */
+export function contextText(section: string | null | undefined): string {
+	const body = (section ?? "")
+		.replace(/^\s*<project_context>\s*/, "")
+		.replace(/\s*<\/project_context>\s*$/, "")
+		.replace(/^Project-specific instructions and guidelines:\s*/, "")
+		.trim();
+	if (!body) return "";
+	const cut = body.length > MAX_CONTEXT_CHARS ? `${body.slice(0, MAX_CONTEXT_CHARS)}…` : body;
+	return `Context from the user's instruction files (rooms, devices, names, habits). Use it to map the request to tools and arguments:\n${cut}`;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Acting on results
 // ---------------------------------------------------------------------------------------------
 

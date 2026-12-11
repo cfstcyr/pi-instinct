@@ -32,6 +32,7 @@ before(async () => {
 	});
 	port = await new Promise((r) => server.stdout.once("data", (d: Buffer) => r(Number(String(d).trim()))));
 	cpSync(path.join(fixtures, "flow"), proj, { recursive: true });
+	writeFileSync(path.join(proj, "AGENTS.md"), "The reading lamp is called alpha.\n");
 });
 after(() => server?.kill());
 
@@ -104,4 +105,10 @@ test("a follow-up sees the previous call", { skip: !hasPi }, () => {
 	go("and gamma too");
 	const states = readFileSync(path.join(proj, "states.log"), "utf8");
 	assert.match(states, /Previous command, already done: device\(name=alpha, on=true\)\nNew request from the user \([^)]*\): and gamma too/);
+});
+
+test("AGENTS.md reaches the model", { skip: !hasPi }, () => {
+	run("turn on alpha");
+	const states = readFileSync(path.join(proj, "states.log"), "utf8");
+	assert.match(states, /Context from the user's instruction files[\s\S]*The reading lamp is called alpha\.[\s\S]*Request from the user/);
 });

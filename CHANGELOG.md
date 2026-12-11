@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The model now sees the AGENTS.md / CLAUDE.md files Pi loaded, before every request, so a repo can describe
+  rooms, devices and playlists. Turn off with `"contextFiles": false` or `PI_INSTINCT_CONTEXT_FILES=0`.
 - Development: strict TypeScript check (`npm run typecheck`) and Biome (`npm run lint`); `npm run check` runs both
   and the tests.
 - Code split into modules (`src/planner.ts`, `src/stream.ts`, `src/turn.ts`, `src/plan.ts`, `src/test-hooks.ts`),

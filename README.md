@@ -125,6 +125,10 @@ around each part got 16/16, and a second, tool-specific pass recovers empty argu
   volume" and "Brightness is always a percent".
 - Say what the tool is **not** for when two tools are close (for example "Not for volume" on a music
   routine).
+- Describe your **setup in AGENTS.md** (or CLAUDE.md): rooms, device nicknames, playlists, habits. Pi loads
+  these files as usual and instinct puts their text before every request, so a repo can hold the whole
+  house and the model picks from it. Keep them short: every request carries them (cut at 12,000
+  characters). The enum values in the tool schema still decide what can be sent.
 - Arguments of other types (arrays, objects) are skipped. A tool that requires one cannot be chosen.
 
 ## Settings
@@ -141,6 +145,7 @@ project can have its own tools.
 | `tools`         | `PI_INSTINCT_TOOLS` (comma list) | none                | Tools the engine may call                                                                       |
 | `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE`     | `0.6`               | Below this, it asks instead of acting                                                           |
 | `languages`     | `PI_INSTINCT_LANGUAGES`          | `French or English` | Named in the request; this improved accuracy in tests                                           |
+| `contextFiles`  | `PI_INSTINCT_CONTEXT_FILES`      | `true`              | Give the model the AGENTS.md / CLAUDE.md text Pi loaded. `false` or `0` turns it off            |
 |                 | `PI_INSTINCT_DRY_RUN=1`          | off                 | Print the planned calls instead of running them                                                 |
 |                 | `PI_INSTINCT_TIMEOUT_MS`         | `10000`             | Per-request timeout; a request that times out is sent once more. Not a positive number: `10000` |
 |                 | `PI_INSTINCT_DEBUG=1`            | off                 | Add the model's raw answers to the reply                                                        |

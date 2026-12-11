@@ -3,7 +3,7 @@
  *
  *   { "tools": ["lights", "speaker"], "minConfidence": 0.6, "languages": "French or English" }
  *
- * Env: PI_INSTINCT_TOOLS (comma list), PI_INSTINCT_MIN_CONFIDENCE, PI_INSTINCT_LANGUAGES, PI_INSTINCT_DRY_RUN=1, PI_INSTINCT_DEBUG=1.
+ * Env: PI_INSTINCT_CONTEXT_FILES=0, PI_INSTINCT_TOOLS (comma list), PI_INSTINCT_MIN_CONFIDENCE, PI_INSTINCT_LANGUAGES, PI_INSTINCT_DRY_RUN=1, PI_INSTINCT_DEBUG=1.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -15,6 +15,8 @@ export interface InstinctConfig {
 	minConfidence: number;
 	/** Named in the request text; it helps the model. */
 	languages: string;
+	/** Give the model the AGENTS.md / CLAUDE.md files Pi loaded (rooms, devices, playlists...). */
+	contextFiles: boolean;
 	dryRun: boolean;
 	debug: boolean;
 }
@@ -45,6 +47,7 @@ export function loadConfig(cwd: string): InstinctConfig {
 		tools: envTools ?? (Array.isArray(merged.tools) ? merged.tools.map(String) : []),
 		minConfidence: Number.isFinite(min) ? Math.min(1, Math.max(0, min)) : 0.6,
 		languages: String(process.env.PI_INSTINCT_LANGUAGES ?? merged.languages ?? "French or English"),
+		contextFiles: !["0", "false"].includes(String(process.env.PI_INSTINCT_CONTEXT_FILES ?? merged.contextFiles ?? true)),
 		dryRun: process.env.PI_INSTINCT_DRY_RUN === "1",
 		debug: process.env.PI_INSTINCT_DEBUG === "1",
 	};

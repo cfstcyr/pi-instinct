@@ -12,7 +12,14 @@ const proj = mkdtempSync(path.join(tmpdir(), "instinct-proj-"));
 process.env.PI_CODING_AGENT_DIR = home;
 
 test("defaults: no tools, 0.6", () => {
-	assert.deepEqual(loadConfig(proj), { tools: [], minConfidence: 0.6, languages: "French or English", dryRun: false, debug: false });
+	assert.deepEqual(loadConfig(proj), {
+		tools: [],
+		minConfidence: 0.6,
+		languages: "French or English",
+		contextFiles: true,
+		dryRun: false,
+		debug: false,
+	});
 	assert.equal(writableFile(proj), path.join(home, "instinct.json"));
 });
 
@@ -27,6 +34,9 @@ test("global, then project, then env", () => {
 	process.env.PI_INSTINCT_TOOLS = "c, d";
 	assert.deepEqual(loadConfig(proj).tools, ["c", "d"]);
 	delete process.env.PI_INSTINCT_TOOLS;
+	process.env.PI_INSTINCT_CONTEXT_FILES = "0";
+	assert.equal(loadConfig(proj).contextFiles, false);
+	delete process.env.PI_INSTINCT_CONTEXT_FILES;
 });
 
 test("saveTools keeps other settings", () => {

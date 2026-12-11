@@ -51,6 +51,8 @@ export type Engine = {
 	args: Record<string, ArgMap[]>;
 	usage: { input: number };
 	timeoutMs: number;
+	/** The user's AGENTS.md / CLAUDE.md text, put before every request; empty for none. */
+	context: string;
 };
 
 export type Done = { call: Call; result: ToolResult };
@@ -108,7 +110,8 @@ async function extract(engine: Engine, body: unknown): Promise<Record<string, un
 
 async function ask(engine: Engine, state: string, fields: Fields): Promise<Answers> {
 	const selector = BACKENDS[engine.model.id].selector;
-	const result = await extract(engine, { model: selector, state, fields, reference_date: new Date().toISOString().slice(0, 10) });
+	const full = engine.context ? `${engine.context}\n\n${state}` : state;
+	const result = await extract(engine, { model: selector, state: full, fields, reference_date: new Date().toISOString().slice(0, 10) });
 	const usage = isRecord(result.usage) ? result.usage.input_tokens : undefined;
 	engine.usage.input += typeof usage === "number" ? usage : 0;
 	return isRecord(result.answers) ? (result.answers as Answers) : {};

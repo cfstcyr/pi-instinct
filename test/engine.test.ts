@@ -186,3 +186,16 @@ test("a plan with the wrong shape in the transcript is ignored", () => {
 	assert.equal(decodePlan('instinct-plan:{"pending":[{"name":1}],"ordered":true,"skipped":[]}'), undefined);
 	assert.equal(decodePlan("other thinking"), undefined);
 });
+
+import { contextText, MAX_CONTEXT_CHARS } from "../src/engine.ts";
+
+test("contextText strips Pi's wrapper, keeps file tags, and caps the length", () => {
+	const section = `<project_context>\nProject-specific instructions and guidelines:\n\n<project_instructions path="/h/AGENTS.md">\nRooms: salon, chambre\n</project_instructions>\n</project_context>`;
+	const t = contextText(section);
+	assert.match(t, /^Context from the user's instruction files/);
+	assert.match(t, /<project_instructions path="\/h\/AGENTS.md">\nRooms: salon, chambre/);
+	assert.doesNotMatch(t, /project_context|Project-specific/);
+	assert.equal(contextText(undefined), "");
+	assert.equal(contextText("<project_context>\n</project_context>"), "");
+	assert.ok(contextText(`<project_context>${"x".repeat(MAX_CONTEXT_CHARS * 2)}</project_context>`).length < MAX_CONTEXT_CHARS + 200);
+});
