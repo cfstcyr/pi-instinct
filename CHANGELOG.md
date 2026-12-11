@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The logo `[■]` now shows in Pi: the provider is `[■] Instinct (tool-calling engine)` in `/login`, the `/instinct`
+  panel opens with a `[■] instinct` title in the theme's colors and marks enabled tools with `[■]`, and the save
+  message starts with `[■]`.
 - The model now sees the project's own AGENTS.md / CLAUDE.md files (files of the project: the git repo around the
   folder Pi runs in, never the home folder or Pi's agent folder) before every request, so a repo can describe
   rooms, devices and playlists. Turn off with `"contextFiles": false` or `PI_INSTINCT_CONTEXT_FILES=0`.

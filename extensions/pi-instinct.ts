@@ -11,8 +11,9 @@
  * Debug:  PI_INSTINCT_DUMP=<file> writes the last request payload (no credentials).
  */
 import { createProvider } from "@earendil-works/pi-ai";
-import type { ExtensionAPI, ExtensionCommandContext, KeybindingsManager, Theme } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionCommandContext, KeybindingsManager } from "@earendil-works/pi-coding-agent";
 import { createAuth } from "../src/auth.ts";
+import { type Checklist, LOGO, PROVIDER_NAME, renderChecklist } from "../src/checklist.ts";
 import { globalFile, loadConfig, projectFile, saveTools, writableFile } from "../src/config.ts";
 import { mappable } from "../src/engine.ts";
 import { BACKENDS } from "../src/planner.ts";
@@ -29,29 +30,6 @@ const RISKY = new Set(["bash", "write", "edit"]);
 // ---------------------------------------------------------------------------------------------
 
 type ChecklistResult = { save: boolean } | { confirm: string } | undefined;
-type Checklist = { status: string; candidates: string[]; risky: Set<string>; chosen: Set<string>; cursor: number };
-
-const clip = (s: string, width: number) => (s.length > width ? `${s.slice(0, Math.max(0, width - 1))}…` : s);
-
-function renderChecklist(list: Checklist, theme: Theme, width: number): string[] {
-	const label = (n: string) =>
-		`${list.chosen.has(n) ? "[x]" : "[ ]"} ${n}${list.risky.has(n) ? "  ⚠ can change files or run commands" : ""}`;
-	const rows = list.candidates.map((n, i) => {
-		const line = `${i === list.cursor ? "›" : " "} ${label(n)}`;
-		return i === list.cursor ? theme.fg("accent", clip(line, width)) : clip(line, width);
-	});
-	const empty = theme.fg(
-		"warning",
-		"No eligible tools: only active tools whose arguments are enums, booleans, numbers or text are listed.",
-	);
-	return [
-		...list.status.split("\n").map((l) => theme.fg("muted", clip(l, width))),
-		"",
-		...(rows.length ? rows : [empty]),
-		"",
-		theme.fg("dim", clip(`↑↓ move · Space toggle · Enter save (${list.chosen.size} enabled) · Esc cancel`, width)),
-	];
-}
 
 type KeyOutcome = { close: ChecklistResult } | "render" | "ignore";
 
@@ -119,7 +97,7 @@ async function instinctCommand(pi: ExtensionAPI, ctx: ExtensionCommandContext): 
 	const chosen = new Set(config.tools.filter((n) => candidates.includes(n) || !active.has(n)));
 	if (!(await runChecklist(ctx, { status, candidates, risky, chosen, cursor: 0 }))) return;
 	saveTools(file, [...chosen].sort());
-	ctx.ui.notify(`Instinct tools saved to ${file}: ${[...chosen].join(", ") || "none"}`, "info");
+	ctx.ui.notify(`${LOGO} Instinct tools saved to ${file}: ${[...chosen].join(", ") || "none"}`, "info");
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -149,7 +127,7 @@ export default function (pi: ExtensionAPI) {
 	pi.registerProvider(
 		createProvider({
 			id: PROVIDER,
-			name: "Instinct (tool-calling engine)",
+			name: PROVIDER_NAME,
 			baseUrl: DEFAULT_CF_API,
 			auth: createAuth(hooks),
 			models: Object.entries(BACKENDS).map(([id, backend]) => ({

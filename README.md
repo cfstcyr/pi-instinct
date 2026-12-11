@@ -38,7 +38,7 @@ pi install git:github.com/cfstcyr/pi-instinct
 
 ## Set up
 
-1. **Log in:** `/login`, then choose **Instinct**. There are two ways:
+1. **Log in:** `/login`, then choose **[■] Instinct (tool-calling engine)**. There are two ways:
    - **Sign in with an account → Use your Wrangler login.** This reuses `wrangler login`. Pi refreshes the
      token on its own through `wrangler auth token`.
    - **Sign in with an API key → Cloudflare API token.** Create a token with the **Workers AI** template at
@@ -48,8 +48,8 @@ pi install git:github.com/cfstcyr/pi-instinct
    `CLOUDFLARE_API_KEY` (or `CLOUDFLARE_API_TOKEN`) and `CLOUDFLARE_ACCOUNT_ID`, like Pi's built-in
    Cloudflare providers.
 2. **Pick the model:** `/model instinct/clairic`.
-3. **Choose the tools** the engine may call: `/instinct`. It lists the active tools whose arguments it can fill
-   and saves your choice.
+3. **Choose the tools** the engine may call: `/instinct`. Under the `[■] instinct` title it lists the active tools
+   whose arguments it can fill (`[■]` enabled, `[ ]` disabled) and saves your choice.
 4. **Describe your home (optional)** in an `AGENTS.md` (or `CLAUDE.md`) at the root of the project. The
    model reads it before every request, so it can map your own names to the tools' values. Write short facts,
    not instructions: what each name means, in the words you say. Use the exact enum values of your tools.
