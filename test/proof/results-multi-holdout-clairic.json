@@ -1,9 +1,9 @@
 {
  "model": "clairic",
  "set": "multi-holdout",
- "ok": 29,
+ "ok": 28,
  "total": 30,
- "date": "2026-12-11T14:54:14.647Z",
+ "date": "2026-12-11T16:38:51.748Z",
  "rows": [
   {
    "q": "ferme les lumières du salon et de la chambre",
@@ -40,7 +40,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6694
+   "ms": 7703
   },
   {
    "q": "mets une ambiance calme et baisse la cuisine à 10",
@@ -77,7 +77,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5345
+   "ms": 7712
   },
   {
    "q": "skip the track in the kitchen and turn it up",
@@ -114,7 +114,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6498
+   "ms": 7457
   },
   {
    "q": "allume la cuisine, puis éteins le salon",
@@ -151,7 +151,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6976
+   "ms": 7672
   },
   {
    "q": "bedroom lights at 40 percent and pause the bedroom speaker",
@@ -190,7 +190,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7761
+   "ms": 5652
   },
   {
    "q": "on part: éteins tout et arrête la musique au salon",
@@ -227,7 +227,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7895
+   "ms": 7287
   },
   {
    "q": "chanson suivante dans la chambre",
@@ -250,7 +250,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6692
+   "ms": 5369
   },
   {
    "q": "un peu plus fort au salon et dans la cuisine",
@@ -287,7 +287,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6836
+   "ms": 6781
   },
   {
    "q": "surprends-moi avec de la musique et allume le salon",
@@ -322,7 +322,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6504
+   "ms": 7047
   },
   {
    "q": "rappelle-moi d'appeler maman et éteins la chambre",
@@ -345,7 +345,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7847
+   "ms": 7602
   },
   {
    "q": "lights off everywhere",
@@ -368,15 +368,15 @@
     ]
    ],
    "pass": true,
-   "ms": 6887
+   "ms": 6593
   },
   {
    "q": "c'est quoi la recette de lasagne",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 6811
+   "ms": 7594
   },
   {
    "q": "set the living room to 12 and the TV to 30",
@@ -409,7 +409,7 @@
     ]
    ],
    "pass": false,
-   "ms": 7721
+   "ms": 5089
   },
   {
    "q": "allume la chambre à 10% puis lance la musique pour dormir",
@@ -446,7 +446,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6353
+   "ms": 7657
   },
   {
    "q": "éteins la cuisine et le salon",
@@ -483,7 +483,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7054
+   "ms": 5587
   },
   {
    "q": "baisse le salon à 15 et pause la cuisine",
@@ -522,7 +522,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7053
+   "ms": 8422
   },
   {
    "q": "turn off the living room lights and play something random",
@@ -557,7 +557,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6599
+   "ms": 7096
   },
   {
    "q": "allume tout puis mets la soirée au lac émeraude",
@@ -592,7 +592,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6274
+   "ms": 8333
   },
   {
    "q": "next song on the TV and lower the kitchen",
@@ -619,17 +619,10 @@
       "speaker": "tv-salon",
       "action": "next"
      }
-    ],
-    [
-     "speaker",
-     {
-      "speaker": "cuisine",
-      "action": "down"
-     }
     ]
    ],
-   "pass": true,
-   "ms": 8142
+   "pass": false,
+   "ms": 5332
   },
   {
    "q": "kitchen lights at 60% and bedroom lights off",
@@ -668,7 +661,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8268
+   "ms": 7480
   },
   {
    "q": "remets la musique dans la chambre, merci",
@@ -691,7 +684,7 @@
     ]
    ],
    "pass": true,
-   "ms": 4460
+   "ms": 5510
   },
   {
    "q": "bonne nuit: éteins tout et lance la musique pour dormir",
@@ -726,7 +719,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6796
+   "ms": 6944
   },
   {
    "q": "monte le volume de la télé et éteins le salon",
@@ -763,7 +756,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7510
+   "ms": 7497
   },
   {
    "q": "pause everything in the kitchen and the living room",
@@ -800,7 +793,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5036
+   "ms": 7693
   },
   {
    "q": "allume la chambre à 50% et baisse le son de la chambre à 5",
@@ -841,7 +834,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7659
+   "ms": 6639
   },
   {
    "q": "what's on my calendar and turn on the kitchen",
@@ -864,15 +857,15 @@
     ]
    ],
    "pass": true,
-   "ms": 6324
+   "ms": 5550
   },
   {
    "q": "envoie un texto à Marie",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 5473
+   "ms": 5305
   },
   {
    "q": "skip, then skip again in the bedroom",
@@ -895,7 +888,7 @@
     ]
    ],
    "pass": true,
-   "ms": 14607
+   "ms": 7081
   },
   {
    "q": "volume 20 au salon",
@@ -920,7 +913,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8158
+   "ms": 8430
   },
   {
    "q": "éteins le salon, la chambre et la cuisine",
@@ -971,7 +964,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8014
+   "ms": 8595
   }
  ]
 }

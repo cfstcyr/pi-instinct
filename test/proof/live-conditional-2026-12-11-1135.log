@@ -1,0 +1,12 @@
+### USER: est-ce que la cuisine est allumée ?
+CALL state {"room":"cuisine"}
+REPLY state: {"ok":true,"rooms":{"cuisine":{"lights":"on","speaker":"idle","volume":29}}}
+### USER: pause whatever is playing
+CALL state {"room":"all"}
+REPLY state: {"ok":true,"rooms":{"salon":{"lights":"off","speaker":"idle","volume":20},"chambre":{"lights":"on","speaker":"idle","volume":3,"track":"Marine marchande"},"cuisine":{"lights":"on","speaker":"idle","volume":29},"tv-salon":{"speaker":"idle","volume":20}}}
+### USER: si la cuisine est éteinte, allume-la
+CALL state {"room":"cuisine"}
+REPLY state: {"ok":true,"rooms":{"cuisine":{"lights":"on","speaker":"idle","volume":29}}}
+### USER: si de la musique joue dans la chambre, baisse le son
+CALL state {"room":"chambre"}
+REPLY state: {"ok":true,"rooms":{"chambre":{"lights":"on","speaker":"idle","volume":3,"track":"Marine marchande"}}}

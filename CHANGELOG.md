@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0] - 2026-12-11
+
+- Acts on tool results: after tools run, the request and every call with its result go back to the model,
+  which picks the next action or stops. Not a separate mode; plain commands end after one extra check.
+- Read tools (`readOnlyHint`) run first for conditions and lookups ("if the light is on…", "whatever is
+  playing"); the action then follows the result, one call per matching place.
+- A read that answers a question ("is the kitchen on?") is shown in the report.
+- Conditional evals run through real Pi against a simulated house (`test/eval-live.mjs`).
+
 ## [0.3.0] - 2026-12-11
 
 - Several commands in one message: the message is cut in code and each part is read with the full message

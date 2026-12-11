@@ -3,7 +3,7 @@
  "set": "cases",
  "ok": 26,
  "total": 26,
- "date": "2026-12-11T14:52:35.568Z",
+ "date": "2026-12-11T16:37:20.464Z",
  "rows": [
   {
    "q": "éteins les lumières du salon",
@@ -26,7 +26,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6465
+   "ms": 7730
   },
   {
    "q": "allume la chambre",
@@ -49,7 +49,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7158
+   "ms": 4940
   },
   {
    "q": "turn on the kitchen lights",
@@ -72,7 +72,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7189
+   "ms": 7220
   },
   {
    "q": "ferme toutes les lumières",
@@ -95,7 +95,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5769
+   "ms": 6657
   },
   {
    "q": "allume le salon à 30%",
@@ -120,7 +120,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5755
+   "ms": 5929
   },
   {
    "q": "lights off in the bedroom",
@@ -143,7 +143,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7195
+   "ms": 7327
   },
   {
    "q": "switch off every light in the house",
@@ -166,7 +166,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8738
+   "ms": 7085
   },
   {
    "q": "mets la lumière de la cuisine",
@@ -189,7 +189,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8811
+   "ms": 7063
   },
   {
    "q": "baisse le son du salon à 20",
@@ -214,7 +214,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6363
+   "ms": 7014
   },
   {
    "q": "monte le volume dans la cuisine",
@@ -237,7 +237,7 @@
     ]
    ],
    "pass": true,
-   "ms": 10088
+   "ms": 7715
   },
   {
    "q": "pause la musique dans la chambre",
@@ -260,7 +260,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8649
+   "ms": 6835
   },
   {
    "q": "next song on the living room speaker",
@@ -283,7 +283,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6498
+   "ms": 6848
   },
   {
    "q": "remets la musique au salon",
@@ -306,7 +306,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8495
+   "ms": 7200
   },
   {
    "q": "volume 35 dans la cuisine",
@@ -331,7 +331,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6796
+   "ms": 8090
   },
   {
    "q": "un peu moins fort dans la chambre",
@@ -354,7 +354,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6881
+   "ms": 8267
   },
   {
    "q": "skip this track on the TV",
@@ -377,7 +377,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7090
+   "ms": 7617
   },
   {
    "q": "lance la routine pour dormir",
@@ -398,7 +398,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6342
+   "ms": 6056
   },
   {
    "q": "mets de la musique de soirée d'été",
@@ -419,7 +419,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8453
+   "ms": 5542
   },
   {
    "q": "play something random",
@@ -440,7 +440,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6794
+   "ms": 4671
   },
   {
    "q": "une ambiance calme pour la soirée",
@@ -461,7 +461,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6774
+   "ms": 7529
   },
   {
    "q": "soirée au lac émeraude",
@@ -482,47 +482,47 @@
     ]
    ],
    "pass": true,
-   "ms": 5726
+   "ms": 5381
   },
   {
    "q": "quelle heure est-il ?",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 8484
+   "ms": 6603
   },
   {
    "q": "qu'est-ce qu'on mange ce soir ?",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 11906
+   "ms": 8036
   },
   {
    "q": "envoie un courriel à Marie",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 7115
+   "ms": 7609
   },
   {
    "q": "what's the weather tomorrow",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 3437
+   "ms": 3389
   },
   {
    "q": "ouvre la porte du garage",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 3440
+   "ms": 3499
   }
  ]
 }

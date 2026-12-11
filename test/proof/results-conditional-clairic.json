@@ -1,0 +1,379 @@
+{
+ "model": "clairic",
+ "set": "conditional",
+ "ok": 14,
+ "total": 14,
+ "date": "2026-12-11T16:36:12.062Z",
+ "rows": [
+  {
+   "q": "si la lumière de la chambre est allumée, éteins-la",
+   "world": {
+    "chambre": {
+     "lights": "on",
+     "speaker": "idle"
+    }
+   },
+   "calls": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"chambre\":{\"lights\":\"on\",\"speaker\":\"idle\"}}}\n✓ lights: ok",
+   "pass": true,
+   "ms": 4330
+  },
+  {
+   "q": "si la lumière de la chambre est allumée, éteins-la",
+   "world": {
+    "chambre": {
+     "lights": "off",
+     "speaker": "idle"
+    }
+   },
+   "calls": [],
+   "got": [],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"chambre\":{\"lights\":\"off\",\"speaker\":\"idle\"}}}",
+   "pass": true,
+   "ms": 4325
+  },
+  {
+   "q": "pause whatever is playing",
+   "world": {
+    "salon": {
+     "lights": "off",
+     "speaker": "idle"
+    },
+    "chambre": {
+     "lights": "on",
+     "speaker": "playing"
+    },
+    "cuisine": {
+     "lights": "on",
+     "speaker": "idle"
+    }
+   },
+   "calls": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ]
+   ],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"salon\":{\"lights\":\"off\",\"speaker\":\"idle\"},\"chambre\":{\"lights\":\"on\",\"speaker\":\"playing\"},\"cuisine\":{\"lights\":\"on\",\"speaker\":\"idle\"}}}\n✓ speaker: ok",
+   "pass": true,
+   "ms": 5058
+  },
+  {
+   "q": "éteins les pièces où la lumière est allumée",
+   "world": {
+    "salon": {
+     "lights": "on",
+     "speaker": "idle"
+    },
+    "chambre": {
+     "lights": "off",
+     "speaker": "idle"
+    },
+    "cuisine": {
+     "lights": "on",
+     "speaker": "idle"
+    }
+   },
+   "calls": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"salon\":{\"lights\":\"on\",\"speaker\":\"idle\"},\"chambre\":{\"lights\":\"off\",\"speaker\":\"idle\"},\"cuisine\":{\"lights\":\"on\",\"speaker\":\"idle\"}}}\n✓ lights: ok\n✓ lights: ok",
+   "pass": true,
+   "ms": 4836
+  },
+  {
+   "q": "si de la musique joue au salon, baisse le son",
+   "world": {
+    "salon": {
+     "lights": "off",
+     "speaker": "playing",
+     "volume": 30
+    }
+   },
+   "calls": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "down"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "down"
+     }
+    ]
+   ],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"salon\":{\"lights\":\"off\",\"speaker\":\"playing\",\"volume\":30}}}\n✓ speaker: ok",
+   "pass": true,
+   "ms": 5609
+  },
+  {
+   "q": "si de la musique joue au salon, baisse le son",
+   "world": {
+    "salon": {
+     "lights": "off",
+     "speaker": "idle",
+     "volume": 30
+    }
+   },
+   "calls": [],
+   "got": [],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"salon\":{\"lights\":\"off\",\"speaker\":\"idle\",\"volume\":30}}}",
+   "pass": true,
+   "ms": 4316
+  },
+  {
+   "q": "est-ce que la cuisine est allumée ?",
+   "world": {
+    "cuisine": {
+     "lights": "on",
+     "speaker": "idle"
+    }
+   },
+   "calls": [],
+   "got": [],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"cuisine\":{\"lights\":\"on\",\"speaker\":\"idle\"}}}",
+   "pass": true,
+   "ms": 4174
+  },
+  {
+   "q": "if the kitchen is dark, turn it on",
+   "world": {
+    "cuisine": {
+     "lights": "off",
+     "speaker": "idle"
+    }
+   },
+   "calls": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"cuisine\":{\"lights\":\"off\",\"speaker\":\"idle\"}}}\n✓ lights: ok",
+   "pass": true,
+   "ms": 4605
+  },
+  {
+   "q": "if the kitchen is dark, turn it on",
+   "world": {
+    "cuisine": {
+     "lights": "on",
+     "speaker": "idle"
+    }
+   },
+   "calls": [],
+   "got": [],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"cuisine\":{\"lights\":\"on\",\"speaker\":\"idle\"}}}",
+   "pass": true,
+   "ms": 3894
+  },
+  {
+   "q": "monte le son là où ça joue",
+   "world": {
+    "salon": {
+     "lights": "off",
+     "speaker": "idle"
+    },
+    "chambre": {
+     "lights": "off",
+     "speaker": "idle"
+    },
+    "cuisine": {
+     "lights": "on",
+     "speaker": "playing"
+    }
+   },
+   "calls": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "up"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "up"
+     }
+    ]
+   ],
+   "reply": "state: {\"ok\":true,\"rooms\":{\"salon\":{\"lights\":\"off\",\"speaker\":\"idle\"},\"chambre\":{\"lights\":\"off\",\"speaker\":\"idle\"},\"cuisine\":{\"lights\":\"on\",\"speaker\":\"playing\"}}}\n✓ speaker: ok",
+   "pass": true,
+   "ms": 5461
+  },
+  {
+   "q": "éteins la chambre",
+   "world": {
+    "chambre": {
+     "lights": "on",
+     "speaker": "idle"
+    }
+   },
+   "calls": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "reply": "✓ lights: ok",
+   "pass": true,
+   "ms": 4089
+  },
+  {
+   "q": "baisse le son du salon à 20",
+   "world": {
+    "salon": {
+     "lights": "on",
+     "speaker": "playing"
+    }
+   },
+   "calls": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "volume",
+      "level": 20
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "volume",
+      "level": 20
+     }
+    ]
+   ],
+   "reply": "✓ speaker: ok",
+   "pass": true,
+   "ms": 4535
+  },
+  {
+   "q": "mets la musique pour dormir",
+   "world": {},
+   "calls": [
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "reply": "✓ routine: ok",
+   "pass": true,
+   "ms": 2422
+  },
+  {
+   "q": "quelle heure est-il ?",
+   "world": {},
+   "calls": [],
+   "got": [],
+   "reply": "No tool matches this request. Tools: lights, speaker, routine, state.",
+   "pass": true,
+   "ms": 1738
+  }
+ ]
+}

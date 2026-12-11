@@ -3,7 +3,7 @@
  "set": "followup-holdout",
  "ok": 6,
  "total": 6,
- "date": "2026-12-11T14:54:36.869Z",
+ "date": "2026-12-11T16:39:13.603Z",
  "rows": [
   {
    "q": "et la chambre aussi",
@@ -29,7 +29,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6799
+   "ms": 5413
   },
   {
    "q": "same in the bedroom",
@@ -55,7 +55,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8285
+   "ms": 6980
   },
   {
    "q": "et la cuisine à 10",
@@ -81,7 +81,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5542
+   "ms": 7966
   },
   {
    "q": "et éteins la chambre aussi",
@@ -105,7 +105,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7363
+   "ms": 6361
   },
   {
    "q": "et éteins le salon",
@@ -129,7 +129,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5496
+   "ms": 7950
   },
   {
    "q": "encore une",
@@ -153,7 +153,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7346
+   "ms": 8325
   }
  ]
 }

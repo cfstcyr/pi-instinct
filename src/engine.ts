@@ -146,7 +146,12 @@ const ORDERED = /\b(?:puis|then|ensuite|after that|après)\b/i;
  * Cut a message into candidate parts. A part may be noise ("merci") or lack a verb or place;
  * the model drops noise and fills gaps from the full message.
  */
+/** Conditions and lookups ("if the light is on…", "wherever it plays") depend on a read first: keep them whole. */
+const CONDITIONAL = /(?<!\p{L})(?:si|if|when|quand|lorsque|whenever|wherever|where|là où|partout où|où|whatever|n'importe quel|qui (?:est|sont|joue)|that (?:is|are))(?!\p{L})/iu;
+export const isConditional = (message: string) => CONDITIONAL.test(message);
+
 export function splitParts(message: string): string[] {
+	if (isConditional(message)) return [message.trim()];
 	const parts = message.trim().replace(/[.!?]+$/, "").split(JOINERS).map((p) => p.trim()).filter((p) => p.length > 1);
 	return parts.length ? parts : [message.trim()];
 }
@@ -205,4 +210,24 @@ export const complete = (call: Call, args: ArgMap[]) => args.every((m) => !m.req
 export function dedupe(calls: (Call | undefined)[]): Call[] {
 	const seen = new Set<string>();
 	return calls.filter((c): c is Call => !!c && !seen.has(JSON.stringify([c.name, Object.entries(c.args).sort()])) && !!seen.add(JSON.stringify([c.name, Object.entries(c.args).sort()])));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Acting on results
+// ---------------------------------------------------------------------------------------------
+
+/** Tool results as short text for the model; long results are cut. */
+export function resultText(result: Json, max = 1500): string {
+	const t = textOf(result?.content).replace(/\s+/g, " ").trim();
+	return t.length > max ? `${t.slice(0, max)}…` : t;
+}
+
+/** The text sent after tools ran: the request, every call so far with its result, and the question. */
+export function followState(o: { message: string; languages: string; done: { call: Call; result: Json }[] }): string {
+	return [
+		`Request from the user (${o.languages}): ${o.message}`,
+		"Done so far, with results:",
+		...o.done.map((d) => `- ${formatCall(d.call)} → ${resultText(d.result)}`),
+		"Choose the next action the request still needs, using these results. none when the request is complete.",
+	].join("\n");
 }

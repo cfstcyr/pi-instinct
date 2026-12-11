@@ -1,6 +1,6 @@
 {
   "name": "pi-instinct",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Pi provider that turns Pi into a tool-calling engine: an extraction model (Cloudflare Clairic) picks the tool and its arguments, no chat LLM.",
   "type": "module",
   "license": "MIT",

@@ -32,7 +32,10 @@ import {
 	complete,
 	decide,
 	dedupe,
+	followState,
+	resultText,
 	formatCall,
+	isConditional,
 	isOrdered,
 	type Json,
 	mappable,
@@ -130,7 +133,7 @@ async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOpti
 	let payload = body;
 	const replaced = await options.onPayload?.(payload, model);
 	if (replaced !== undefined) payload = replaced;
-	if (process.env.PI_INSTINCT_DUMP) (await import("node:fs")).writeFileSync(process.env.PI_INSTINCT_DUMP, JSON.stringify(payload));
+	if (process.env.PI_INSTINCT_DUMP) (await import("node:fs")).appendFileSync(process.env.PI_INSTINCT_DUMP, JSON.stringify(payload) + "\n");
 	// Workers AI sometimes leaves a request hanging. Give each attempt 10 s, then try once more.
 	const post = (timeoutMs: number) =>
 		fetch(`${model.baseUrl}/${backend.path}`, {
@@ -160,7 +163,7 @@ async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOpti
 // Planning: message -> calls
 // ---------------------------------------------------------------------------------------------
 
-type Engine = { model: Model<Api>; options?: SimpleStreamOptions; config: ReturnType<typeof loadConfig>; fields: Record<string, Json>; args: Record<string, ArgMap[]>; usage: { input: number } };
+type Engine = { readOnly: Set<string>; model: Model<Api>; options?: SimpleStreamOptions; config: ReturnType<typeof loadConfig>; fields: Record<string, Json>; args: Record<string, ArgMap[]>; usage: { input: number } };
 
 async function ask(e: Engine, state: string, fields: Record<string, Json>): Promise<Json> {
 	const r = await extract(e.model, { model: BACKENDS[e.model.id].selector, state, fields, reference_date: new Date().toISOString().slice(0, 10) }, e.options);
@@ -217,6 +220,16 @@ async function planPart(e: Engine, state: string, part: string, previous: Call[]
 }
 
 async function planMessage(e: Engine, message: string, previous: Call[]) {
+	// A condition or lookup ("if…", "whatever is playing") must be grounded in a read: the first
+	// round may only read. The action comes in the next round, from the result.
+	const reads = [...e.readOnly].filter((n) => e.args[n]);
+	if (isConditional(message) && reads.length) {
+		const fields = Object.fromEntries(Object.entries(e.fields).filter(([k]) => k === "tool" || reads.some((n) => k.startsWith(`${n}.`))));
+		fields.tool = { ...fields.tool, enum: [...reads, NONE_TOOL], instructions: `First look up what the request depends on. ${String(e.fields.tool.instructions).split("\n").filter((l) => !l.startsWith("- ") || reads.some((n) => l.startsWith(`- ${n}:`)) || l.startsWith(`- ${NONE_TOOL}:`)).join("\n")}` };
+		const r = await planPart({ ...e, fields, args: Object.fromEntries(reads.map((n) => [n, e.args[n]])), config: { ...e.config, minConfidence: Math.min(0.35, e.config.minConfidence) } }, partState({ message, languages: e.config.languages, previous }), message, previous);
+		if (r.call && !r.call.args.room && e.args[r.call.name].some((m) => m.arg === "room")) r.call.args.room = "all";
+		if (r.call) return { calls: [r.call], notes: [], ordered: false, answers: [r.answers] };
+	}
 	const parts = splitParts(message);
 	const single = parts.length === 1;
 	const results = await Promise.all(
@@ -230,14 +243,67 @@ async function planMessage(e: Engine, message: string, previous: Call[]) {
 	};
 }
 
+/**
+ * After tools ran: ask for the next action given the results. A read tool may run first ("if the
+ * light is on…", "whatever is playing"); its result then decides the action. When the chosen
+ * action follows results, its target (first enum argument) is asked as a list, so one read can
+ * lead to one call per matching room or device.
+ */
+async function planNext(e: Engine, message: string, done: { call: Call; result: Json }[]): Promise<Call[]> {
+	const state = followState({ message, languages: e.config.languages, done });
+	const answers = await ask(e, state, e.fields);
+	const t = answers.tool;
+	const isRead = e.readOnly.has(t?.value);
+	// A read is cheap and safe, so it needs less confidence than an action.
+	if (!t?.value || t.value === NONE_TOOL || (t.confidence ?? 0) < (isRead ? Math.min(0.35, e.config.minConfidence) : e.config.minConfidence)) return [];
+	const name: string = t.value;
+	const call: Call = { name, args: {} };
+	for (const m of e.args[name] ?? []) {
+		const a = answers[m.field];
+		if (a?.value != null && (a.confidence ?? 1) >= e.config.minConfidence) call.args[m.arg] = a.value;
+	}
+	const missing = missingArgs(call, e.args[name] ?? [], message);
+	if (!isRead && missing.length) {
+		const more = await ask(e, state, refillFields(e.fields, call, e.args[name], missing));
+		for (const m of e.args[name]) {
+			const a = more[m.field];
+			if (missing.includes(m.arg) && a?.value != null && (a.confidence ?? 1) >= e.config.minConfidence) call.args[m.arg] = a.value;
+		}
+	}
+	let calls: Call[] = [call];
+	const target = e.args[name]?.find((m) => m.kind === "enum");
+	// After a read of several places, decide the targets one by one, among the places the read
+	// returned. When only one place was read, or the request names one, the main answer stands.
+	const readText = done.filter((d) => e.readOnly.has(d.call.name)).map((d) => resultText(d.result, 4000)).join(" ");
+	const readPlaces = target ? (e.fields[target.field].enum as string[]).filter((v) => v !== "all" && new RegExp(`"${v}"\\s*:`).test(readText)) : [];
+	if (!isRead && target && readPlaces.length > 1) {
+		// One yes/no field per place: Clairic answers these reliably, where a list often stops at one.
+		const others = Object.entries(call.args).filter(([k]) => k !== target.arg).map(([k, v]) => `${k}=${v}`).join(", ");
+		const yes = await ask(e, state, Object.fromEntries(readPlaces.map((v, i) => [`target_${i}`, {
+			type: "boolean",
+			nullable: false,
+			instructions: `Going by the results above, is ${v} one of the places the user's request ("${message}") is about? Answer true or false.`,
+		}])));
+		const chosen = readPlaces.filter((_, i) => yes[`target_${i}`]?.value === true && (yes[`target_${i}`]?.confidence ?? 1) >= e.config.minConfidence);
+		calls = chosen.map((v) => ({ name, args: { ...call.args, [target.arg]: v } }));
+	}
+	if (isRead && target && !(target.arg in call.args) && (e.fields[target.field].enum as string[]).includes("all")) call.args[target.arg] = "all";
+	const key = (c: Call) => JSON.stringify([c.name, Object.entries(c.args).sort()]);
+	const seen = new Set(done.map((d) => key(d.call)));
+	return calls.filter((c) => complete(c, e.args[c.name]) && !seen.has(key(c)));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Stream
 // ---------------------------------------------------------------------------------------------
 
 const MAX_ATTEMPTS = 2;
+/** Rounds of tool calls in one turn, retries included. */
+const MAX_ROUNDS = 6;
+const NONE_TOOL = "none";
 const REQUEST_TIMEOUT_MS = Number(process.env.PI_INSTINCT_TIMEOUT_MS ?? 10_000);
 
-function createStream(getCwd: () => string) {
+function createStream(getCwd: () => string, readOnlyTools: () => Set<string>) {
 	return function streamSimple(model: Model<Api>, context: TranscriptContext, options?: SimpleStreamOptions): AssistantMessageEventStream {
 		const stream = createAssistantMessageEventStream();
 		const output: AssistantMessage = {
@@ -311,16 +377,33 @@ function createStream(getCwd: () => string) {
 						emitCalls(next, tag);
 						return finish("toolUse");
 					}
+					// Results may call for more: a read decides an action, or the request needs another step.
+					const rounds = turn.filter((m) => m.role === "assistant" && (m.content ?? []).some((c: Json) => c.type === "toolCall")).length;
+					if (!stillFailed && rounds < MAX_ROUNDS && config.tools.length) {
+						const { fields, args } = buildFields(getCurrentTools(messages as Json).filter((t) => config.tools.includes(t.name)));
+						const engine: Engine = { readOnly: readOnlyTools(), model, options, config, fields, args, usage: { input: 0 } };
+						const message = textOf(messages.filter((m) => m.role === "user").at(-1)?.content);
+						const done = [...latest.values()].map((tries) => tries.at(-1)!).filter((a) => a.result).map((a) => ({ call: a.call, result: a.result }));
+						const next = await planNext(engine, message, done);
+						if (next.length) {
+							savePlan(plan);
+							emitCalls(next, `${tag}n`);
+							return finish("toolUse", engine.usage.input);
+						}
+						output.usage.input = engine.usage.input;
+					}
 					// Report: one line per distinct call, using its last attempt.
 					const lines = [...latest.values()].map((tries) => {
 						const last = tries.at(-1)!;
-						const line = summarize([last.result ?? { toolName: last.call.name, content: "no result", isError: true }]);
+						let line = summarize([last.result ?? { toolName: last.call.name, content: "no result", isError: true }]);
+						// A read answers a question: show what it read, not just "ok".
+						if (readOnlyTools().has(last.call.name) && last.result && !failed(last.result)) line = `${last.call.name}: ${resultText(last.result, 600)}`;
 						return tries.length > 1 ? `${line} (after ${tries.length} tries)` : line;
 					});
 					if (plan.ordered && stillFailed && plan.pending.length) lines.push(...plan.pending.map((c) => `– ${formatCall(c)}: skipped, an earlier step failed`));
 					lines.push(...plan.skipped.map((n) => `⚠ ${n}`));
 					text(lines.join("\n"));
-					return finish("stop");
+					return finish("stop", output.usage.input);
 				}
 
 				if (config.tools.length === 0) {
@@ -335,7 +418,7 @@ function createStream(getCwd: () => string) {
 				}
 
 				const message = textOf(messages.filter((m) => m.role === "user").at(-1)?.content);
-				const engine: Engine = { model, options, config, fields, args, usage: { input: 0 } };
+				const engine: Engine = { readOnly: readOnlyTools(), model, options, config, fields, args, usage: { input: 0 } };
 				// PI_INSTINCT_PREVIOUS (JSON list of {name,args}) stands in for the previous turn in evals.
 				const previous = process.env.PI_INSTINCT_PREVIOUS ? (JSON.parse(process.env.PI_INSTINCT_PREVIOUS) as Call[]) : previousCalls(messages);
 				const plan = await planMessage(engine, message, previous);
@@ -376,6 +459,9 @@ export default function (pi: ExtensionAPI) {
 		cwd = ctx.cwd ?? cwd;
 	});
 
+	// Tools that only read (MCP readOnlyHint): they may run before an action to inform it.
+	const readOnly = () => new Set(pi.getAllTools().filter((t) => t.annotations?.readOnlyHint === true).map((t) => t.name));
+
 	pi.registerProvider(
 		createProvider({
 			id: PROVIDER,
@@ -394,7 +480,7 @@ export default function (pi: ExtensionAPI) {
 				contextWindow: 65_536,
 				maxTokens: 1_024,
 			})) as Json,
-			api: { stream: createStream(() => cwd), streamSimple: createStream(() => cwd) } as Json,
+			api: { stream: createStream(() => cwd, readOnly), streamSimple: createStream(() => cwd, readOnly) } as Json,
 		}),
 	);
 

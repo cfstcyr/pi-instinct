@@ -103,6 +103,11 @@ can be added later as `instinct/<model>`.
   "louder", "no, 30" reuse the previous tool and arguments and change only what you said.
 - **Retry once.** A call whose tool reports a failure (`{"ok": false}` or an unconfirmed item) runs once
   more. A thrown error or a rejected argument is not retried.
+- **Act on results.** After tools run, the model sees the request and every call with its result, and
+  picks the next action or stops. Tools marked read-only (`readOnlyHint`, as MCP tools declare) run first for
+  conditions and lookups: "if the kitchen is off, turn it on" reads the kitchen, then acts only if it is
+  off; "pause whatever is playing" reads every room, then pauses each one that plays. A read that answers a
+  question ("is the kitchen on?") is shown in the report. At most 6 rounds per message.
 - **Never guess.** A part whose required argument is still empty, or that states a number the model could
   not place, is not run. The report says what is missing.
 
@@ -142,8 +147,9 @@ project can have its own tools.
 
 ## Limits
 
-- No conditions ("if the light is on, turn it off") and no choices from live state: the model never sees
-  tool results, only the previous calls.
+- Conditions need a read-only tool that reports the state they depend on.
+- Results are cut to 1,500 characters and passed as data; a result that reads like an instruction can still
+  sway the model's choice, though it can only pick from your enums.
 - No conversation: questions get "No tool matches". Switch models with `/model` to chat.
 - Only text input. Each part sends every enabled tool's fields, so keep the list short. With three tools,
   a part is about 1,400 tokens.
@@ -153,7 +159,8 @@ project can have its own tools.
 ## Tests
 
 ```sh
-npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (28 tests)
+npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (30 tests)
+node test/eval-live.mjs clairic conditional-holdout  # conditions, through real Pi against a simulated house
 node test/eval.mjs clairic multi-holdout # live accuracy, dry run, needs a project with the tools
 test/live.sh ~/my-project                # real devices, every change undone; log in test/proof/
 ```

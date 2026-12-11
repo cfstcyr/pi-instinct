@@ -60,7 +60,7 @@ test("summarize marks failures from isError, ok:false and per-item status", () =
 	assert.equal(summarize([r("x", "plain text", true)]), "✗ x: plain text");
 });
 
-import { complete, dedupe, isOrdered, missingArgs, partState, refillFields, splitParts } from "../src/engine.ts";
+import { complete, dedupe, isConditional, isOrdered, missingArgs, partState, refillFields, splitParts } from "../src/engine.ts";
 
 test("splitParts cuts on joiners and keeps one part for a single command", () => {
 	assert.deepEqual(splitParts("éteins le salon et mets la musique pour dormir."), ["éteins le salon", "mets la musique pour dormir"]);
@@ -93,4 +93,16 @@ test("refill asks only for missing arguments, required enums non-null", () => {
 test("dedupe keeps order and drops exact repeats", () => {
 	const a = { name: "speaker", args: { speaker: "salon", action: "next" } };
 	assert.deepEqual(dedupe([a, undefined, { ...a, args: { action: "next", speaker: "salon" } }]), [a]);
+});
+
+test("conditional messages stay whole", () => {
+	assert.deepEqual(splitParts("si la cuisine est éteinte, allume-la"), ["si la cuisine est éteinte, allume-la"]);
+	assert.deepEqual(splitParts("pause whatever is playing and turn on the kitchen"), ["pause whatever is playing and turn on the kitchen"]);
+	assert.deepEqual(splitParts("allume la cuisine et le salon"), ["allume la cuisine", "le salon"]);
+});
+
+test("conditional detection works next to accented letters", () => {
+	assert.equal(isConditional("chanson suivante là où la musique joue"), true);
+	assert.equal(isConditional("allume la cuisine"), false);
+	assert.equal(isConditional("mets la musique au salon"), false);
 });

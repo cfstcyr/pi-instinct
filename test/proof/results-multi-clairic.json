@@ -3,7 +3,7 @@
  "set": "multi",
  "ok": 16,
  "total": 16,
- "date": "2026-12-11T14:53:28.240Z",
+ "date": "2026-12-11T16:38:11.654Z",
  "rows": [
   {
    "q": "éteins le salon et mets la musique pour dormir",
@@ -38,7 +38,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8079
+   "ms": 7179
   },
   {
    "q": "baisse le son de la cuisine à 20 et allume la cuisine à 30%",
@@ -79,7 +79,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7606
+   "ms": 6706
   },
   {
    "q": "éteins tout, pause la musique dans la chambre et la cuisine",
@@ -130,7 +130,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7152
+   "ms": 5391
   },
   {
    "q": "allume la chambre et le salon",
@@ -167,7 +167,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5282
+   "ms": 8095
   },
   {
    "q": "monte le son au salon, puis passe à la chanson suivante",
@@ -204,7 +204,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6193
+   "ms": 5081
   },
   {
    "q": "lights off in the kitchen then skip the song on the TV",
@@ -241,7 +241,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5375
+   "ms": 8441
   },
   {
    "q": "pause the music in the living room and the bedroom",
@@ -278,7 +278,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6379
+   "ms": 7148
   },
   {
    "q": "je vais me coucher: éteins le salon, allume la chambre à 20% et mets la musique pour dormir",
@@ -329,7 +329,7 @@
     ]
    ],
    "pass": true,
-   "ms": 10746
+   "ms": 6260
   },
   {
    "q": "volume 15 dans la chambre et 25 dans la cuisine",
@@ -370,7 +370,7 @@
     ]
    ],
    "pass": true,
-   "ms": 10680
+   "ms": 7624
   },
   {
    "q": "éteins la chambre",
@@ -393,7 +393,7 @@
     ]
    ],
    "pass": true,
-   "ms": 9960
+   "ms": 8097
   },
   {
    "q": "allume le salon à 30%",
@@ -418,7 +418,7 @@
     ]
    ],
    "pass": true,
-   "ms": 9369
+   "ms": 7245
   },
   {
    "q": "pause et remets la musique au salon",
@@ -455,15 +455,15 @@
     ]
    ],
    "pass": true,
-   "ms": 11546
+   "ms": 5931
   },
   {
    "q": "quelle heure est-il ?",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 5020
+   "ms": 4923
   },
   {
    "q": "éteins la cuisine et dis-moi la météo",
@@ -486,7 +486,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5151
+   "ms": 5484
   },
   {
    "q": "turn on the bedroom and kitchen lights",
@@ -523,15 +523,15 @@
     ]
    ],
    "pass": true,
-   "ms": 5026
+   "ms": 5494
   },
   {
    "q": "merci, c'est parfait",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 5378
+   "ms": 4604
   }
  ]
 }

@@ -1,9 +1,9 @@
 {
  "model": "clairic",
  "set": "holdout",
- "ok": 20,
+ "ok": 19,
  "total": 20,
- "date": "2026-12-11T14:53:03.187Z",
+ "date": "2026-12-11T16:37:49.560Z",
  "rows": [
   {
    "q": "peux-tu fermer la lampe de la chambre stp",
@@ -26,7 +26,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7144
+   "ms": 7362
   },
   {
    "q": "il fait noir dans la cuisine, allume",
@@ -41,6 +41,12 @@
    ],
    "got": [
     [
+     "state",
+     {
+      "room": "cuisine"
+     }
+    ],
+    [
      "lights",
      {
       "room": "cuisine",
@@ -48,8 +54,8 @@
      }
     ]
    ],
-   "pass": true,
-   "ms": 7900
+   "pass": false,
+   "ms": 5637
   },
   {
    "q": "living room lights at 50 percent",
@@ -74,7 +80,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6034
+   "ms": 5939
   },
   {
    "q": "je m'en vais, éteins tout",
@@ -97,7 +103,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7846
+   "ms": 8002
   },
   {
    "q": "bedroom lights on please",
@@ -120,7 +126,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7585
+   "ms": 7747
   },
   {
    "q": "c'est trop fort dans le salon",
@@ -143,7 +149,7 @@
     ]
    ],
    "pass": true,
-   "ms": 8253
+   "ms": 7431
   },
   {
    "q": "arrête la musique dans la cuisine",
@@ -166,7 +172,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6333
+   "ms": 5402
   },
   {
    "q": "set the bedroom speaker to 15",
@@ -191,7 +197,7 @@
     ]
    ],
    "pass": true,
-   "ms": 6611
+   "ms": 7088
   },
   {
    "q": "chanson suivante dans la cuisine",
@@ -214,7 +220,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7800
+   "ms": 4644
   },
   {
    "q": "louder in the living room",
@@ -237,7 +243,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7789
+   "ms": 6995
   },
   {
    "q": "continue la musique dans la chambre",
@@ -260,7 +266,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5469
+   "ms": 7232
   },
   {
    "q": "je vais me coucher, mets la musique de dodo",
@@ -281,7 +287,7 @@
     ]
    ],
    "pass": true,
-   "ms": 5365
+   "ms": 7735
   },
   {
    "q": "surprends-moi avec de la musique",
@@ -302,7 +308,7 @@
     ]
    ],
    "pass": true,
-   "ms": 7379
+   "ms": 8784
   },
   {
    "q": "chill evening vibes",
@@ -323,55 +329,55 @@
     ]
    ],
    "pass": true,
-   "ms": 6633
+   "ms": 7755
   },
   {
    "q": "c'est quoi la recette de lasagne",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 5200
+   "ms": 9254
   },
   {
    "q": "rappelle-moi d'appeler maman demain",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 7935
+   "ms": 8593
   },
   {
    "q": "quelle température fait-il dans la chambre",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 6728
+   "ms": 9766
   },
   {
    "q": "merci!",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 6927
+   "ms": 8039
   },
   {
    "q": "lance l'aspirateur",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 3465
+   "ms": 3457
   },
   {
    "q": "barre la porte d'entrée",
    "want": [],
    "got": [],
-   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "note": "No tool matches this request. Tools: lights, speaker, routine, state.",
    "pass": true,
-   "ms": 3566
+   "ms": 3528
   }
  ]
 }
