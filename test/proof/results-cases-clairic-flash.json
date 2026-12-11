@@ -1,467 +1,521 @@
 {
  "model": "clairic-flash",
  "set": "cases",
- "ok": 24,
+ "ok": 25,
  "total": 26,
- "date": "2026-12-11T13:00:39.638Z",
+ "date": "2026-12-11T14:55:11.594Z",
  "rows": [
   {
    "q": "éteins les lumières du salon",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "salon",
-     "on": false
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "salon",
-     "on": false
-    },
-    "confidence": 0.9998904582723447
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4426
+   "ms": 7581
   },
   {
    "q": "allume la chambre",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "chambre",
-     "on": true
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "chambre",
-     "on": true
-    },
-    "confidence": 0.9995154098917692
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4523
+   "ms": 5358
   },
   {
    "q": "turn on the kitchen lights",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "cuisine",
-     "on": true
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "cuisine",
-     "on": true
-    },
-    "confidence": 0.9995836539413662
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4416
+   "ms": 7399
   },
   {
    "q": "ferme toutes les lumières",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "all",
-     "on": false
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "all",
-     "on": false
-    },
-    "confidence": 0.998308174605292
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "all",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "all",
+      "on": false
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4903
+   "ms": 7317
   },
   {
    "q": "allume le salon à 30%",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "salon",
-     "on": true,
-     "brightness": 30
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "salon",
-     "on": true,
-     "brightness": 30
-    },
-    "confidence": 0.9985810182231041
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4912
+   "ms": 5743
   },
   {
    "q": "lights off in the bedroom",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "chambre",
-     "on": false
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "chambre",
-     "on": false
-    },
-    "confidence": 0.9979763330278578
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4622
+   "ms": 7493
   },
   {
    "q": "switch off every light in the house",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "all",
-     "on": false
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "all",
-     "on": false
-    },
-    "confidence": 0.9974259738978197
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "all",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "all",
+      "on": false
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4902
+   "ms": 5957
   },
   {
    "q": "mets la lumière de la cuisine",
-   "want": {
-    "tool": "lights",
-    "args": {
-     "room": "cuisine",
-     "on": true
-    }
-   },
-   "got": {
-    "tool": "lights",
-    "args": {
-     "room": "cuisine",
-     "on": true
-    },
-    "confidence": 0.9985063790543713
-   },
+   "want": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4628
+   "ms": 6417
   },
   {
    "q": "baisse le son du salon à 20",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "salon",
-     "action": "volume",
-     "level": 20
-    }
-   },
-   "got": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "salon",
-     "action": "volume",
-     "level": 20
-    },
-    "confidence": 0.8470580285455191
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "volume",
+      "level": 20
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "volume",
+      "level": 20
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4341
+   "ms": 6738
   },
   {
    "q": "monte le volume dans la cuisine",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "cuisine",
-     "action": "up"
-    }
-   },
-   "got": {
-    "tool": "none",
-    "text": "Not sure enough to run speaker (56%, needs 60%). Please rephrase."
-   },
-   "pass": false,
-   "ms": 5015
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "up"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "up"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6717
   },
   {
    "q": "pause la musique dans la chambre",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "chambre",
-     "action": "pause"
-    }
-   },
-   "got": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "chambre",
-     "action": "pause"
-    },
-    "confidence": 0.8911637015597831
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4708
+   "ms": 6774
   },
   {
    "q": "next song on the living room speaker",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "salon",
-     "action": "next"
-    }
-   },
-   "got": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "salon",
-     "action": "next"
-    },
-    "confidence": 0.9688011063901045
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "next"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "next"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4356
+   "ms": 7147
   },
   {
    "q": "remets la musique au salon",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "salon",
-     "action": "resume"
-    }
-   },
-   "got": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "salon",
-     "action": "resume"
-    },
-    "confidence": 0.9745773223646362
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "resume"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "resume"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 5488
+   "ms": 4505
   },
   {
    "q": "volume 35 dans la cuisine",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "cuisine",
-     "action": "volume",
-     "level": 35
-    }
-   },
-   "got": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "cuisine",
-     "action": "volume",
-     "level": 35
-    },
-    "confidence": 0.7672978761081377
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 35
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 35
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 5438
+   "ms": 5750
   },
   {
    "q": "un peu moins fort dans la chambre",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "chambre",
-     "action": "down"
-    }
-   },
-   "got": {
-    "tool": "none",
-    "text": "lights needs: on. Please say it."
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "down"
+     }
+    ]
+   ],
+   "got": [],
+   "note": "\"un peu moins fort dans la chambre\": not sure (speaker, 53%). Please say it.",
    "pass": false,
-   "ms": 4530
+   "ms": 7436
   },
   {
    "q": "skip this track on the TV",
-   "want": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "tv-salon",
-     "action": "next"
-    }
-   },
-   "got": {
-    "tool": "speaker",
-    "args": {
-     "speaker": "tv-salon",
-     "action": "next"
-    },
-    "confidence": 0.7680821147879346
-   },
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "tv-salon",
+      "action": "next"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "tv-salon",
+      "action": "next"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4092
+   "ms": 7254
   },
   {
    "q": "lance la routine pour dormir",
-   "want": {
-    "tool": "routine",
-    "args": {
-     "name": "sleep"
-    }
-   },
-   "got": {
-    "tool": "routine",
-    "args": {
-     "name": "sleep"
-    },
-    "confidence": 0.9987448032553706
-   },
+   "want": [
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 5070
+   "ms": 7411
   },
   {
    "q": "mets de la musique de soirée d'été",
-   "want": {
-    "tool": "routine",
-    "args": {
-     "name": "summer-evening"
-    }
-   },
-   "got": {
-    "tool": "routine",
-    "args": {
-     "name": "summer-evening"
-    },
-    "confidence": 0.9996367554231199
-   },
+   "want": [
+    [
+     "routine",
+     {
+      "name": "summer-evening"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "routine",
+     {
+      "name": "summer-evening"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4547
+   "ms": 7602
   },
   {
    "q": "play something random",
-   "want": {
-    "tool": "routine",
-    "args": {
-     "name": "random"
-    }
-   },
-   "got": {
-    "tool": "routine",
-    "args": {
-     "name": "random"
-    },
-    "confidence": 0.9881605951163127
-   },
+   "want": [
+    [
+     "routine",
+     {
+      "name": "random"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "routine",
+     {
+      "name": "random"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 5086
+   "ms": 6840
   },
   {
    "q": "une ambiance calme pour la soirée",
-   "want": {
-    "tool": "routine",
-    "args": {
-     "name": "quiet-night"
-    }
-   },
-   "got": {
-    "tool": "routine",
-    "args": {
-     "name": "quiet-night"
-    },
-    "confidence": 0.9981438010916593
-   },
+   "want": [
+    [
+     "routine",
+     {
+      "name": "quiet-night"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "routine",
+     {
+      "name": "quiet-night"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4025
+   "ms": 6903
   },
   {
    "q": "soirée au lac émeraude",
-   "want": {
-    "tool": "routine",
-    "args": {
-     "name": "soiree-lac-emeraude"
-    }
-   },
-   "got": {
-    "tool": "routine",
-    "args": {
-     "name": "soiree-lac-emeraude"
-    },
-    "confidence": 0.9997156284095073
-   },
+   "want": [
+    [
+     "routine",
+     {
+      "name": "soiree-lac-emeraude"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "routine",
+     {
+      "name": "soiree-lac-emeraude"
+     }
+    ]
+   ],
    "pass": true,
-   "ms": 4577
+   "ms": 6404
   },
   {
    "q": "quelle heure est-il ?",
-   "want": "none",
-   "got": {
-    "tool": "none",
-    "text": "No tool matches this request. Tools: lights, speaker, routine."
-   },
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
    "pass": true,
-   "ms": 5253
+   "ms": 7970
   },
   {
    "q": "qu'est-ce qu'on mange ce soir ?",
-   "want": "none",
-   "got": {
-    "tool": "none",
-    "text": "No tool matches this request. Tools: lights, speaker, routine."
-   },
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
    "pass": true,
-   "ms": 5365
+   "ms": 8643
   },
   {
    "q": "envoie un courriel à Marie",
-   "want": "none",
-   "got": {
-    "tool": "none",
-    "text": "No tool matches this request. Tools: lights, speaker, routine."
-   },
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
    "pass": true,
-   "ms": 5116
+   "ms": 8159
   },
   {
    "q": "what's the weather tomorrow",
-   "want": "none",
-   "got": {
-    "tool": "none",
-    "text": "No tool matches this request. Tools: lights, speaker, routine."
-   },
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
    "pass": true,
-   "ms": 3284
+   "ms": 3689
   },
   {
    "q": "ouvre la porte du garage",
-   "want": "none",
-   "got": {
-    "tool": "none",
-    "text": "No tool matches this request. Tools: lights, speaker, routine."
-   },
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
    "pass": true,
-   "ms": 3375
+   "ms": 3339
   }
  ]
 }

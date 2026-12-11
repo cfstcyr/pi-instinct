@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://pi.dev"><img alt="Pi package" src="https://img.shields.io/badge/pi-package-f77f00"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Accuracy 46/46" src="https://img.shields.io/badge/eval-46%2F46-3a8f6c">
+  <img alt="Single commands 46/46" src="https://img.shields.io/badge/single-46%2F46-3a8f6c"> <img alt="Several commands 29/30" src="https://img.shields.io/badge/multi-29%2F30-3a8f6c">
   <img alt="Decision 0.4 s" src="https://img.shields.io/badge/decision-~0.4s-6b5bd2">
 </p>
 
@@ -53,10 +53,10 @@ pi install git:github.com/cfstcyr/pi-instinct
 
 ## Models
 
-| Model | Backend | Accuracy on 46 test requests | Decision time | Cost |
-|---|---|---|---|---|
-| `instinct/clairic` | Cloudflare Clairic, 27B | 46/46 | ~0.46 s | $0.24 / M input tokens |
-| `instinct/clairic-flash` | Cloudflare Clairic Flash, 9B | 41/46 | ~0.37 s | $0.10 / M input tokens |
+| Model | Backend | Single commands (46) | Several commands (30, held out) | Decision time | Cost |
+|---|---|---|---|---|---|
+| `instinct/clairic` | Cloudflare Clairic, 27B | 46/46 | 29/30 | ~0.5–0.8 s | $0.24 / M input tokens |
+| `instinct/clairic-flash` | Cloudflare Clairic Flash, 9B | 44/46 | 25/30 | ~0.4–0.6 s | $0.10 / M input tokens |
 
 Use `instinct/clairic`. The provider is named `instinct` and not after its model, so other extraction backends
 can be added later as `instinct/<model>`.
@@ -74,12 +74,50 @@ can be added later as `instinct/<model>`.
    It marks a result failed when it has `isError`, `{"ok": false}`, or a `report` item whose `status` is not
    `confirmed`.
 
+## Several commands, follow-ups and retries
+
+<p align="center">
+  <img src="assets/multi.svg" alt="One message with three commands is split into parts; each part is read with the full message around it, and all parts run in parallel. Then the engine retries a failed call once, and reports one line per call." width="100%">
+</p>
+
+```
+> turn off the living room, set the bedroom lights to 20% and play the sleep music
+  lights room="living-room" on=false
+  lights room="bedroom" on=true brightness=20
+  routine name="sleep"
+  ✓ lights: ok
+  ✓ lights: ok
+  ✓ routine: ok
+> and the kitchen too
+  lights room="kitchen" on=true brightness=20
+  ✓ lights: ok
+```
+
+- **Several commands in one message.** The message is cut on `,` `;` `:` `and` `then` (and their French
+  equivalents). Each part is read with the full message around it, so a verb, place or number said once
+  applies to every part: "turn on the bedroom and the living room" gives two calls. Parts that are not
+  commands ("thanks", "what's the weather") are dropped. The parts are planned in parallel.
+- **Order.** Parts joined by "then" run one after the other. If a step still fails after its retry, the
+  later steps are skipped and listed as skipped. Other parts run together.
+- **Follow-ups.** The calls of the previous turn are given to the model, so "and the kitchen too",
+  "louder", "no, 30" reuse the previous tool and arguments and change only what you said.
+- **Retry once.** A call whose tool reports a failure (`{"ok": false}` or an unconfirmed item) runs once
+  more. A thrown error or a rejected argument is not retried.
+- **Never guess.** A part whose required argument is still empty, or that states a number the model could
+  not place, is not run. The report says what is missing.
+
+Why this works better than asking the model to split the message: in testing, every prompt that asked
+Clairic for a list of commands lost parts (best 11/16). Splitting in code and showing the full message
+around each part got 16/16, and a second, tool-specific pass recovers empty arguments.
+
 ## Write tools that work well
 
 - Use **enums** for every closed choice (rooms, devices, actions). Free text is where mistakes happen.
 - Put **example phrasings** in the tool description, in the languages you use, for example
   `Examples: "volume to 20", "a bit quieter", "next song"`. In testing, this one change took Clairic Flash
   from 22/26 to 26/26 on the first test set.
+- Say how to read **numbers** when two tools take them, for example "A number without % on a speaker is a
+  volume" and "Brightness is always a percent".
 - Say what the tool is **not** for when two tools are close (for example "Not for volume" on a music
   routine).
 - Arguments of other types (arrays, objects) are skipped. A tool that requires one cannot be chosen.
@@ -98,28 +136,30 @@ project can have its own tools.
 | `tools` | `PI_INSTINCT_TOOLS` (comma list) | none | Tools the engine may call |
 | `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE` | `0.6` | Below this, it asks instead of acting |
 | `languages` | `PI_INSTINCT_LANGUAGES` | `French or English` | Named in the request; this improved accuracy in tests |
-| | `PI_INSTINCT_DRY_RUN=1` | off | Print the decided call instead of running it |
+| | `PI_INSTINCT_DRY_RUN=1` | off | Print the planned calls instead of running them |
+| | `PI_INSTINCT_TIMEOUT_MS` | `10000` | Per-request timeout; a request that times out is sent once more |
 | | `PI_INSTINCT_DEBUG=1` | off | Add the model's raw answers to the reply |
 
 ## Limits
 
-- One tool per message. "Lights off and pause the music" runs only one of them.
+- No conditions ("if the light is on, turn it off") and no choices from live state: the model never sees
+  tool results, only the previous calls.
 - No conversation: questions get "No tool matches". Switch models with `/model` to chat.
-- Only text input. Each request includes every enabled tool's fields, so keep the list short. With three
-  tools, a request is about 1,400 tokens.
+- Only text input. Each part sends every enabled tool's fields, so keep the list short. With three tools,
+  a part is about 1,400 tokens.
 - The engine runs tools without a model reviewing the call. `/instinct` asks for confirmation before it enables
   `bash`, `write`, `edit`, or any tool marked destructive.
 
 ## Tests
 
 ```sh
-npm test                                 # offline: engine, both login methods, settings (18 tests)
-node test/eval.mjs clairic holdout       # live accuracy, dry run, needs a project with the tools
+npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (28 tests)
+node test/eval.mjs clairic multi-holdout # live accuracy, dry run, needs a project with the tools
 test/live.sh ~/my-project                # real devices, every change undone; log in test/proof/
 ```
 
-`test/eval/cases.json` (26 requests) was used to tune tool descriptions; `holdout.json` (20 new phrasings)
-was never tuned on.
+Sets in `test/eval/`: `cases`, `multi` and `followup` were used for tuning; `holdout`, `multi-holdout` and
+`followup-holdout` were written afterwards and never tuned on. Latest results are in `test/proof/`.
 
 ## License
 

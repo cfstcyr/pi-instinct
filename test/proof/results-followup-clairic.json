@@ -1,0 +1,240 @@
+{
+ "model": "clairic",
+ "set": "followup",
+ "ok": 10,
+ "total": 10,
+ "date": "2026-12-11T14:54:28.541Z",
+ "rows": [
+  {
+   "q": "et la chambre aussi",
+   "prev": "lights(room=salon, on=false)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6783
+  },
+  {
+   "q": "encore plus fort",
+   "prev": "speaker(speaker=salon, action=up)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "up"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "up"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 7568
+  },
+  {
+   "q": "non, 30",
+   "prev": "speaker(speaker=cuisine, action=volume, level=20)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 30
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 30
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6143
+  },
+  {
+   "q": "rallume-la à 20%",
+   "prev": "lights(room=chambre, on=true)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true,
+      "brightness": 20
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true,
+      "brightness": 20
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6755
+  },
+  {
+   "q": "same for the kitchen",
+   "prev": "lights(room=salon, on=false)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 7267
+  },
+  {
+   "q": "remets-la",
+   "prev": "speaker(speaker=chambre, action=pause)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "resume"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "resume"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5330
+  },
+  {
+   "q": "quelle heure est-il",
+   "prev": "lights(room=salon, on=false)",
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "pass": true,
+   "ms": 5445
+  },
+  {
+   "q": "éteins la cuisine",
+   "prev": "speaker(speaker=salon, action=next)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5961
+  },
+  {
+   "q": "pause la musique au salon",
+   "prev": "lights(room=cuisine, on=true)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "pause"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "pause"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5574
+  },
+  {
+   "q": "et le salon à 10",
+   "prev": "speaker(speaker=tv-salon, action=volume, level=20)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "volume",
+      "level": 10
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "volume",
+      "level": 10
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6272
+  }
+ ]
+}

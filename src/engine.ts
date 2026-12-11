@@ -133,3 +133,76 @@ export function summarize(results: Json[]): string {
 		})
 		.join("\n");
 }
+
+// ---------------------------------------------------------------------------------------------
+// Several commands in one message
+// ---------------------------------------------------------------------------------------------
+
+/** Words and marks that join commands. "puis"/"then" also mean the parts run in order. */
+const JOINERS = /\s*(?:[,;:]|\b(?:et|and|puis|then|ensuite|also|aussi|plus)\b)\s*/i;
+const ORDERED = /\b(?:puis|then|ensuite|after that|après)\b/i;
+
+/**
+ * Cut a message into candidate parts. A part may be noise ("merci") or lack a verb or place;
+ * the model drops noise and fills gaps from the full message.
+ */
+export function splitParts(message: string): string[] {
+	const parts = message.trim().replace(/[.!?]+$/, "").split(JOINERS).map((p) => p.trim()).filter((p) => p.length > 1);
+	return parts.length ? parts : [message.trim()];
+}
+
+export const isOrdered = (message: string) => ORDERED.test(message);
+
+export type Call = { name: string; args: Record<string, Json> };
+export const formatCall = (c: Call) => `${c.name}(${Object.entries(c.args).map(([k, v]) => `${k}=${v}`).join(", ")})`;
+
+/** The text sent to the model for one part, with what helps it fill gaps. */
+export function partState(o: { message: string; part?: string; languages: string; previous?: Call[] }): string {
+	const lines: string[] = [];
+	if (o.previous?.length) lines.push(`Previous command, already done: ${o.previous.map(formatCall).join("; ")}`);
+	const label = o.previous?.length ? "New request" : "Request";
+	if (!o.part || o.part === o.message) {
+		lines.push(`${label} from the user (${o.languages}): ${o.message}`);
+	} else {
+		lines.push(`Full request from the user (${o.languages}): ${o.message}`);
+		lines.push(`Part to handle now: "${o.part}"`);
+		lines.push("Answer for this part only. Take a missing verb, place or number from the rest of the full request.");
+	}
+	if (o.previous?.length) {
+		lines.push(`Answer for the new request. When it is short or refers back ("aussi", "encore", "la", "same", a bare number), reuse the previous tool and arguments and change only what the new request says.`);
+	}
+	return lines.join("\n");
+}
+
+/**
+ * Fields that re-ask all of one tool's arguments, now that the tool is known; required enums and
+ * booleans cannot be null. All arguments are asked together because they give each other context;
+ * the caller keeps only the missing ones.
+ */
+export function refillFields(fields: Record<string, Json>, call: Call, args: ArgMap[], _missing: string[]): Record<string, Json> {
+	const out: Record<string, Json> = {};
+	for (const m of args) {
+		const spec = { ...fields[m.field] };
+		spec.instructions = `Argument "${m.arg}" of the ${call.name} tool for this request.${String(spec.instructions ?? "").split("otherwise null.").pop()}`;
+		if (m.required && (spec.type === "enum" || spec.type === "boolean")) spec.nullable = false;
+		// A plain "the number written in the request" makes Clairic copy it; tool-specific wording
+		// ("Volume level 0-60, only for action volume") often makes it return null.
+		if (m.kind === "number") spec.instructions = `The number written in the request for ${m.arg}, e.g. 29 in "à 29" or "to 29". Null if none.`;
+		out[m.field] = spec;
+	}
+	return out;
+}
+
+/** Arguments the call still needs: required ones, plus numbers when the part has a digit. */
+export function missingArgs(call: Call, args: ArgMap[], part: string): string[] {
+	const hasDigit = /\d/.test(part);
+	return args.filter((m) => !(m.arg in call.args) && (m.required || (hasDigit && m.kind === "number"))).map((m) => m.arg);
+}
+
+export const complete = (call: Call, args: ArgMap[]) => args.every((m) => !m.required || m.arg in call.args);
+
+/** Merge calls in message order, dropping exact duplicates. */
+export function dedupe(calls: (Call | undefined)[]): Call[] {
+	const seen = new Set<string>();
+	return calls.filter((c): c is Call => !!c && !seen.has(JSON.stringify([c.name, Object.entries(c.args).sort()])) && !!seen.add(JSON.stringify([c.name, Object.entries(c.args).sort()])));
+}

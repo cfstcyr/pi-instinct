@@ -1,0 +1,42 @@
+### 09:36:36 USER: mets le volume de la cuisine à 25 et le salon à 18
+MODEL → tool call speaker {"speaker":"cuisine","action":"volume","level":25}
+MODEL → tool call speaker {"speaker":"salon","action":"volume","level":18}
+TOOL RESULT: {"ok":true,"speaker":"cuisine","state":"idle","volume":25,"playing":null} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+TOOL RESULT: {"ok":true,"speaker":"salon","state":"idle","volume":18,"playing":null} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+ENGINE REPLY: ✓ speaker: ok
+✓ speaker: ok
+### 09:36:39 USER: et la chambre aussi
+MODEL → tool call speaker {"speaker":"chambre","level":18,"action":"volume"}
+TOOL RESULT: {"ok":true,"speaker":"chambre","state":"idle","volume":18,"playing":"Marine marchande"} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+ENGINE REPLY: ✓ speaker: ok
+### 09:36:42 USER: remets la cuisine à 29, puis le salon à 20, puis la chambre à 3
+MODEL → tool call speaker {"speaker":"cuisine","action":"volume","level":29}
+TOOL RESULT: {"ok":true,"speaker":"cuisine","state":"idle","volume":29,"playing":null} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+MODEL → tool call speaker {"speaker":"salon","action":"volume","level":20}
+TOOL RESULT: {"ok":true,"speaker":"salon","state":"idle","volume":20,"playing":null} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+MODEL → tool call speaker {"speaker":"chambre","action":"volume","level":3}
+TOOL RESULT: {"ok":true,"speaker":"chambre","state":"idle","volume":3,"playing":"Marine marchande"} | nested: music_assistant__volume_volume_set=ok, music_assistant__players_get_player=ok
+ENGINE REPLY: ✓ speaker: ok
+✓ speaker: ok
+✓ speaker: ok
+### 09:36:45 USER: éteins la cuisine et la chambre
+MODEL → tool call lights {"room":"cuisine","on":false}
+MODEL → tool call lights {"room":"chambre","on":false}
+TOOL RESULT: {"room":"cuisine","want":"off","ok":false,"report":[{"name":"Lumière Cuisinière","domain":"light","command":"accepted","state":"on","status":"unconfirmed"}]} | nested: home_assistant__intent__HassTurnOff=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok
+TOOL RESULT: {"room":"chambre","want":"off","ok":false,"report":[{"name":"Lampe Table Chevet","domain":"light","command":"accepted","state":"on","status":"unconfirmed"},{"name":"Lampe Grise","domain":"switch","command":"accepted","state":"off","status":"confirmed"}]} | nested: home_assistant__intent__HassTurnOff=ok, home_assistant__intent__HassTurnOff=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok
+ENGINE REPLY: Retrying: lights(room=cuisine, on=false), lights(room=chambre, on=false)
+MODEL → tool call lights {"room":"cuisine","on":false}
+MODEL → tool call lights {"room":"chambre","on":false}
+TOOL RESULT: {"room":"cuisine","want":"off","ok":false,"report":[{"name":"Lumière Cuisinière","domain":"light","command":"accepted","state":"on","status":"unconfirmed"}]} | nested: home_assistant__intent__HassTurnOff=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok
+TOOL RESULT: {"room":"chambre","want":"off","ok":false,"report":[{"name":"Lampe Table Chevet","domain":"light","command":"accepted","state":"on","status":"unconfirmed"},{"name":"Lampe Grise","domain":"switch","command":"accepted","state":"off","status":"confirmed"}]} | nested: home_assistant__intent__HassTurnOff=ok, home_assistant__intent__HassTurnOff=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok
+ENGINE REPLY: ✗ lights: failed, Lumière Cuisinière: unconfirmed (after 2 tries)
+✗ lights: failed, Lampe Table Chevet: unconfirmed (after 2 tries)
+### 09:36:48 USER: allume la cuisine à 30% et la chambre
+MODEL → tool call lights {"room":"cuisine","on":true,"brightness":30}
+MODEL → tool call lights {"room":"chambre","on":true}
+TOOL RESULT: {"room":"cuisine","want":"on","ok":true,"report":[{"name":"Lumière Cuisinière","domain":"light","command":"accepted","state":"on","status":"confirmed"}]} | nested: home_assistant__light__HassLightSet=ok, home_assistant__homeassistant__GetLiveContext=ok
+TOOL RESULT: {"room":"chambre","want":"on","ok":true,"report":[{"name":"Lampe Table Chevet","domain":"light","command":"accepted","state":"on","status":"confirmed"},{"name":"Lampe Grise","domain":"switch","command":"accepted","state":"on","status":"confirmed"}]} | nested: home_assistant__intent__HassTurnOn=ok, home_assistant__intent__HassTurnOn=ok, home_assistant__homeassistant__GetLiveContext=ok, home_assistant__homeassistant__GetLiveContext=ok
+ENGINE REPLY: ✓ lights: ok
+✓ lights: ok
+### 09:36:51 USER: quelle heure est-il ?
+ENGINE REPLY: No tool matches this request. Tools: lights, speaker, routine.

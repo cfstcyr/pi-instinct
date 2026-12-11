@@ -1,0 +1,537 @@
+{
+ "model": "clairic",
+ "set": "multi",
+ "ok": 16,
+ "total": 16,
+ "date": "2026-12-11T14:53:28.240Z",
+ "rows": [
+  {
+   "q": "éteins le salon et mets la musique pour dormir",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ],
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ],
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 8079
+  },
+  {
+   "q": "baisse le son de la cuisine à 20 et allume la cuisine à 30%",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 20
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 20
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 7606
+  },
+  {
+   "q": "éteins tout, pause la musique dans la chambre et la cuisine",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "all",
+      "on": false
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "pause"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "all",
+      "on": false
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "pause"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 7152
+  },
+  {
+   "q": "allume la chambre et le salon",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": true
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": true
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5282
+  },
+  {
+   "q": "monte le son au salon, puis passe à la chanson suivante",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "up"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "next"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "up"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "action": "next",
+      "speaker": "salon"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6193
+  },
+  {
+   "q": "lights off in the kitchen then skip the song on the TV",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "tv-salon",
+      "action": "next"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "tv-salon",
+      "action": "next"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5375
+  },
+  {
+   "q": "pause the music in the living room and the bedroom",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "pause"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "pause"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "pause"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6379
+  },
+  {
+   "q": "je vais me coucher: éteins le salon, allume la chambre à 20% et mets la musique pour dormir",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true,
+      "brightness": 20
+     }
+    ],
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true,
+      "brightness": 20
+     }
+    ],
+    [
+     "routine",
+     {
+      "name": "sleep"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 10746
+  },
+  {
+   "q": "volume 15 dans la chambre et 25 dans la cuisine",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "volume",
+      "level": 15
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 25
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "volume",
+      "level": 15
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 25
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 10680
+  },
+  {
+   "q": "éteins la chambre",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 9960
+  },
+  {
+   "q": "allume le salon à 30%",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 9369
+  },
+  {
+   "q": "pause et remets la musique au salon",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "pause"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "resume"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "pause"
+     }
+    ],
+    [
+     "speaker",
+     {
+      "speaker": "salon",
+      "action": "resume"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 11546
+  },
+  {
+   "q": "quelle heure est-il ?",
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "pass": true,
+   "ms": 5020
+  },
+  {
+   "q": "éteins la cuisine et dis-moi la météo",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5151
+  },
+  {
+   "q": "turn on the bedroom and kitchen lights",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true
+     }
+    ],
+    [
+     "lights",
+     {
+      "room": "cuisine",
+      "on": true
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5026
+  },
+  {
+   "q": "merci, c'est parfait",
+   "want": [],
+   "got": [],
+   "note": "No tool matches this request. Tools: lights, speaker, routine.",
+   "pass": true,
+   "ms": 5378
+  }
+ ]
+}

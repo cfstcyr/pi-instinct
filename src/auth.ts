@@ -16,7 +16,8 @@ export const CF_API = process.env.PI_INSTINCT_CF_API ?? "https://api.cloudflare.
 const WRANGLER_TOKEN_TTL_MS = 20 * 60_000;
 const TOKEN_HELP = "https://dash.cloudflare.com/profile/api-tokens";
 
-export const runBaseUrl = (accountId: string) => `${CF_API}/accounts/${accountId}/ai/run`;
+/** PI_INSTINCT_CF_RUN_BASE points model requests at a test server. */
+export const runBaseUrl = (accountId: string) => process.env.PI_INSTINCT_CF_RUN_BASE ?? `${CF_API}/accounts/${accountId}/ai/run`;
 
 type Account = { id: string; name: string };
 

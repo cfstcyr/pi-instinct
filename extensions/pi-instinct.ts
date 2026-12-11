@@ -25,7 +25,24 @@ import {
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { createAuth } from "../src/auth.ts";
 import { globalFile, loadConfig, projectFile, saveTools, writableFile } from "../src/config.ts";
-import { buildFields, decide, type Json, mappable, summarize, textOf } from "../src/engine.ts";
+import {
+	type ArgMap,
+	buildFields,
+	type Call,
+	complete,
+	decide,
+	dedupe,
+	formatCall,
+	isOrdered,
+	type Json,
+	mappable,
+	missingArgs,
+	partState,
+	refillFields,
+	splitParts,
+	summarize,
+	textOf,
+} from "../src/engine.ts";
 
 const PROVIDER = "instinct";
 const API = "instinct-extraction";
@@ -39,23 +56,74 @@ const BACKENDS: Record<string, { name: string; path: string; selector: string; c
 };
 
 // ---------------------------------------------------------------------------------------------
-// Transcript helpers
+// Turn state, read back from the transcript
 // ---------------------------------------------------------------------------------------------
 
-/** Tool results after the last user message, or undefined when the user spoke last. */
-function trailingResults(messages: Json[]): Json[] | undefined {
+/**
+ * A turn is a plan of calls. The calls still to send (ordered steps) and the parts that could
+ * not become calls ride in a thinking block of the turn's assistant messages, so the plan lives
+ * in the transcript and survives session save and resume.
+ */
+type Plan = { pending: Call[]; ordered: boolean; skipped: string[] };
+const PLAN_TAG = "instinct-plan:";
+
+function turnMessages(messages: Json[]): Json[] {
 	const tail = messages.filter((m) => m.role !== "system");
-	if (tail.at(-1)?.role !== "toolResult") return undefined;
-	const lastUser = tail.findLastIndex((m) => m.role === "user");
-	return tail.slice(lastUser + 1).filter((m) => m.role === "toolResult");
+	return tail.slice(tail.findLastIndex((m) => m.role === "user") + 1);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Extraction request
-// ---------------------------------------------------------------------------------------------
+function readPlan(turn: Json[]): Plan | undefined {
+	for (const m of [...turn].reverse()) {
+		if (m.role !== "assistant") continue;
+		for (const c of m.content ?? []) {
+			if (c.type === "thinking" && String(c.thinking).startsWith(PLAN_TAG)) return JSON.parse(String(c.thinking).slice(PLAN_TAG.length));
+		}
+	}
+	return undefined;
+}
+
+/** Tool calls of the turn paired with their results, in order. */
+function attempts(turn: Json[]) {
+	const out: { call: Call; id: string; result?: Json }[] = [];
+	for (const m of turn) {
+		if (m.role === "assistant") for (const c of m.content ?? []) if (c.type === "toolCall") out.push({ call: { name: c.name, args: c.arguments }, id: c.id });
+		if (m.role === "toolResult") {
+			const a = out.find((x) => x.id === m.toolCallId);
+			if (a) a.result = m;
+		}
+	}
+	return out;
+}
+
+/** The last completed turn's calls, for follow-ups such as "et la cuisine aussi". */
+function previousCalls(messages: Json[]): Call[] {
+	const tail = messages.filter((m) => m.role !== "system");
+	const lastUser = tail.findLastIndex((m) => m.role === "user");
+	const before = tail.slice(0, lastUser);
+	const prevUser = before.findLastIndex((m) => m.role === "user");
+	return attempts(before.slice(prevUser + 1)).filter((a) => a.result && !failed(a.result)).map((a) => a.call);
+}
+
+function failed(result: Json): boolean {
+	return summarize([result]).startsWith("✗");
+}
+
+/**
+ * Worth one more try: the tool ran and reported a failure (`{"ok": false}` or an item that did not
+ * confirm). A thrown error or a rejected argument would fail the same way again.
+ */
+function retryable(result: Json): boolean {
+	if (!failed(result) || result.isError) return false;
+	try {
+		const v = JSON.parse(textOf(result.content));
+		return v && typeof v === "object" && (v.ok === false || Array.isArray(v.report));
+	} catch {
+		return false;
+	}
+}
 
 async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOptions): Promise<Json> {
-	if (!options?.apiKey || !model.baseUrl.includes("/accounts/")) {
+	if (!options?.apiKey || !/\/(accounts|acc)\b/.test(model.baseUrl)) {
 		throw new Error("The instinct provider is not logged in. Run /login instinct (Cloudflare API token or Wrangler).");
 	}
 	const backend = BACKENDS[model.id];
@@ -63,12 +131,21 @@ async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOpti
 	const replaced = await options.onPayload?.(payload, model);
 	if (replaced !== undefined) payload = replaced;
 	if (process.env.PI_INSTINCT_DUMP) (await import("node:fs")).writeFileSync(process.env.PI_INSTINCT_DUMP, JSON.stringify(payload));
-	const res = await fetch(`${model.baseUrl}/${backend.path}`, {
-		method: "POST",
-		headers: { ...(options.headers as Record<string, string>), authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-		body: JSON.stringify(payload),
-		signal: options.signal,
-	});
+	// Workers AI sometimes leaves a request hanging. Give each attempt 10 s, then try once more.
+	const post = (timeoutMs: number) =>
+		fetch(`${model.baseUrl}/${backend.path}`, {
+			method: "POST",
+			headers: { ...(options.headers as Record<string, string>), authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
+			body: JSON.stringify(payload),
+			signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
+		});
+	let res: Response;
+	try {
+		res = await post(REQUEST_TIMEOUT_MS);
+	} catch (error) {
+		if (options.signal?.aborted || (error as Error).name !== "TimeoutError") throw error;
+		res = await post(REQUEST_TIMEOUT_MS * 2);
+	}
 	await options.onResponse?.({ status: res.status, headers: Object.fromEntries(res.headers) } as Json, model);
 	const json: Json = await res.json().catch(() => ({}));
 	if (!res.ok || json.success === false) {
@@ -80,8 +157,85 @@ async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOpti
 }
 
 // ---------------------------------------------------------------------------------------------
+// Planning: message -> calls
+// ---------------------------------------------------------------------------------------------
+
+type Engine = { model: Model<Api>; options?: SimpleStreamOptions; config: ReturnType<typeof loadConfig>; fields: Record<string, Json>; args: Record<string, ArgMap[]>; usage: { input: number } };
+
+async function ask(e: Engine, state: string, fields: Record<string, Json>): Promise<Json> {
+	const r = await extract(e.model, { model: BACKENDS[e.model.id].selector, state, fields, reference_date: new Date().toISOString().slice(0, 10) }, e.options);
+	e.usage.input += r.usage?.input_tokens ?? 0;
+	return r.answers ?? {};
+}
+
+/** One part -> one complete call, or a reason it has none. */
+/** The first enum argument usually names the target (room, speaker); it is what a follow-up changes. */
+const firstEnum = (args: ArgMap[]) => args.find((m) => m.kind === "enum")?.arg;
+
+async function planPart(e: Engine, state: string, part: string, previous: Call[] = []): Promise<{ call?: Call; note?: string; answers?: Json }> {
+	const answers = await ask(e, state, e.fields);
+	const d = decide(answers, e.args, e.config.minConfidence);
+	if (d.kind === "none") return { answers };
+	if (d.kind === "unsure") return { note: `"${part}": not sure (${d.name}, ${Math.round(d.confidence * 100)}%)`, answers };
+	const call: Call = { name: d.name, args: d.kind === "call" ? d.args : {} };
+	if (d.kind === "missing") {
+		for (const m of e.args[d.name]) {
+			const a = answers[m.field];
+			if (a?.value != null && (a.confidence ?? 1) >= e.config.minConfidence) call.args[m.arg] = a.value;
+		}
+	}
+	// Follow-up ("et la chambre aussi"): carry over a number from the latest previous call of this
+	// tool with the same choices, unless the new part states its own. Names and choices are
+	// never carried over.
+	if (!/\d/.test(part)) {
+		const same = (c: Call) => c.name === call.name && e.args[call.name].every((m) => m.kind !== "enum" || m.arg === firstEnum(e.args[call.name]) || !(m.arg in call.args) || c.args[m.arg] === call.args[m.arg]);
+		const source = [...previous].reverse().find(same);
+		for (const m of e.args[call.name].filter((x) => x.kind === "number")) {
+			if (source && !(m.arg in call.args) && m.arg in source.args) call.args[m.arg] = source.args[m.arg];
+		}
+	}
+	const missing = missingArgs(call, e.args[call.name], part);
+	if (missing.length) {
+		const more = await ask(e, state, refillFields(e.fields, call, e.args[call.name], missing));
+		for (const m of e.args[call.name]) {
+			const a = more[m.field];
+			if (missing.includes(m.arg) && a?.value != null && (a.confidence ?? 1) >= e.config.minConfidence) call.args[m.arg] = a.value;
+		}
+	}
+	// The part states a number, or follows up on calls that had one, but none reached the call:
+	// ask rather than act without it.
+	const numbers = e.args[call.name].filter((m) => m.kind === "number");
+	const previousHadNumber = previous.some((c) => c.name === call.name && numbers.some((m) => m.arg in c.args));
+	if ((/\d/.test(part) || previousHadNumber) && numbers.length && !numbers.some((m) => m.arg in call.args)) {
+		return { note: `"${part}": ${call.name} needs ${numbers.map((m) => m.arg).join(" or ")}`, answers };
+	}
+	if (!complete(call, e.args[call.name])) {
+		const need = e.args[call.name].filter((m) => m.required && !(m.arg in call.args)).map((m) => m.arg);
+		return { note: `"${part}": ${call.name} needs ${need.join(", ")}`, answers };
+	}
+	return { call, answers };
+}
+
+async function planMessage(e: Engine, message: string, previous: Call[]) {
+	const parts = splitParts(message);
+	const single = parts.length === 1;
+	const results = await Promise.all(
+		parts.map((part) => planPart(e, partState({ message, part: single ? undefined : part, languages: e.config.languages, previous }), part, previous)),
+	);
+	return {
+		calls: dedupe(results.map((r) => r.call)),
+		notes: results.flatMap((r) => (r.note ? [r.note] : [])),
+		ordered: !single && isOrdered(message),
+		answers: results.map((r) => r.answers),
+	};
+}
+
+// ---------------------------------------------------------------------------------------------
 // Stream
 // ---------------------------------------------------------------------------------------------
+
+const MAX_ATTEMPTS = 2;
+const REQUEST_TIMEOUT_MS = Number(process.env.PI_INSTINCT_TIMEOUT_MS ?? 10_000);
 
 function createStream(getCwd: () => string) {
 	return function streamSimple(model: Model<Api>, context: TranscriptContext, options?: SimpleStreamOptions): AssistantMessageEventStream {
@@ -104,7 +258,24 @@ function createStream(getCwd: () => string) {
 			stream.push({ type: "text_delta", contentIndex: i, delta: t, partial: output });
 			stream.push({ type: "text_end", contentIndex: i, content: t, partial: output });
 		};
-		const finish = (reason: "stop" | "toolUse") => {
+		const savePlan = (plan: Plan) => {
+			output.content.push({ type: "thinking", thinking: PLAN_TAG + JSON.stringify(plan) } as Json);
+		};
+		const emitCalls = (calls: Call[], tag: string) => {
+			calls.forEach((c, n) => {
+				const toolCall = { type: "toolCall" as const, id: `instinct_${tag}_${n}`, name: c.name, arguments: c.args };
+				output.content.push({ ...toolCall, arguments: {} });
+				const i = output.content.length - 1;
+				stream.push({ type: "toolcall_start", contentIndex: i, partial: output });
+				output.content[i] = toolCall;
+				stream.push({ type: "toolcall_delta", contentIndex: i, delta: JSON.stringify(c.args), partial: output });
+				stream.push({ type: "toolcall_end", contentIndex: i, toolCall, partial: output });
+			});
+		};
+		const finish = (reason: "stop" | "toolUse", usage = 0) => {
+			output.usage.input = usage;
+			output.usage.totalTokens = usage;
+			calculateCost(model, output.usage);
 			output.stopReason = reason;
 			stream.push({ type: "done", reason, message: output });
 			stream.end();
@@ -115,61 +286,74 @@ function createStream(getCwd: () => string) {
 				const messages = context.messages as Json[];
 				const config = loadConfig(getCwd());
 				stream.push({ type: "start", partial: output });
+				const turn = turnMessages(messages);
+				const tag = Date.now().toString(36);
 
-				// The tool ran: report and end the turn without a second model call.
-				const results = trailingResults(messages);
-				if (results) {
-					text(summarize(results));
+				// Later requests of a turn: retry failures once, send the next ordered call, or report.
+				if (messages.filter((m) => m.role !== "system").at(-1)?.role === "toolResult") {
+					const plan = readPlan(turn) ?? { pending: [], ordered: false, skipped: [] };
+					const all = attempts(turn);
+					const latest = new Map<string, (typeof all)[number][]>();
+					for (const a of all) latest.set(formatCall(a.call), [...(latest.get(formatCall(a.call)) ?? []), a]);
+					const lastAssistant = turn.findLast((m) => m.role === "assistant");
+					const lastIds = new Set((lastAssistant?.content ?? []).filter((c: Json) => c.type === "toolCall").map((c: Json) => c.id));
+					const lastBatch = all.filter((a) => lastIds.has(a.id));
+					const retry = lastBatch.filter((a) => a.result && retryable(a.result) && (latest.get(formatCall(a.call))?.length ?? 0) < MAX_ATTEMPTS).map((a) => a.call);
+					if (retry.length) {
+						text(`Retrying: ${retry.map(formatCall).join(", ")}`);
+						emitCalls(retry, `${tag}r`);
+						return finish("toolUse");
+					}
+					const stillFailed = lastBatch.some((a) => a.result && failed(a.result));
+					if (plan.pending.length && !(plan.ordered && stillFailed)) {
+						const next = plan.ordered ? plan.pending.slice(0, 1) : plan.pending;
+						savePlan({ ...plan, pending: plan.ordered ? plan.pending.slice(1) : [] });
+						emitCalls(next, tag);
+						return finish("toolUse");
+					}
+					// Report: one line per distinct call, using its last attempt.
+					const lines = [...latest.values()].map((tries) => {
+						const last = tries.at(-1)!;
+						const line = summarize([last.result ?? { toolName: last.call.name, content: "no result", isError: true }]);
+						return tries.length > 1 ? `${line} (after ${tries.length} tries)` : line;
+					});
+					if (plan.ordered && stillFailed && plan.pending.length) lines.push(...plan.pending.map((c) => `– ${formatCall(c)}: skipped, an earlier step failed`));
+					lines.push(...plan.skipped.map((n) => `⚠ ${n}`));
+					text(lines.join("\n"));
 					return finish("stop");
 				}
 
-				const active = getCurrentTools(messages as Json);
 				if (config.tools.length === 0) {
 					text("No tools are enabled for the instinct engine. Run /instinct to choose them.");
 					return finish("stop");
 				}
-				const tools = active.filter((t) => config.tools.includes(t.name));
+				const tools = getCurrentTools(messages as Json).filter((t) => config.tools.includes(t.name));
 				const { fields, args, usable } = buildFields(tools);
 				if (usable.length === 0) {
 					text(`None of the enabled tools (${config.tools.join(", ")}) is active with arguments the engine can fill. Run /instinct to check them.`);
 					return finish("stop");
 				}
 
-				const request = textOf(messages.filter((m) => m.role === "user").at(-1)?.content);
-				const result = await extract(model, {
-					model: BACKENDS[model.id].selector,
-					state: `Request from the user (${config.languages}): ${request}`,
-					fields,
-					reference_date: new Date().toISOString().slice(0, 10),
-				}, options);
+				const message = textOf(messages.filter((m) => m.role === "user").at(-1)?.content);
+				const engine: Engine = { model, options, config, fields, args, usage: { input: 0 } };
+				// PI_INSTINCT_PREVIOUS (JSON list of {name,args}) stands in for the previous turn in evals.
+				const previous = process.env.PI_INSTINCT_PREVIOUS ? (JSON.parse(process.env.PI_INSTINCT_PREVIOUS) as Call[]) : previousCalls(messages);
+				const plan = await planMessage(engine, message, previous);
+				const debug = config.debug ? `\n\n${JSON.stringify(plan.answers)}` : "";
 
-				output.usage.input = result.usage?.input_tokens ?? 0;
-				output.usage.totalTokens = output.usage.input;
-				calculateCost(model, output.usage);
-
-				const d = decide(result.answers ?? {}, args, config.minConfidence);
-				const debug = config.debug ? `\n\n${JSON.stringify(result.answers)}` : "";
-
-				if (d.kind === "call" && !config.dryRun) {
-					const toolCall = { type: "toolCall" as const, id: `instinct_${Date.now().toString(36)}`, name: d.name, arguments: d.args };
-					output.content.push({ ...toolCall, arguments: {} });
-					const i = output.content.length - 1;
-					stream.push({ type: "toolcall_start", contentIndex: i, partial: output });
-					output.content[i] = toolCall;
-					stream.push({ type: "toolcall_delta", contentIndex: i, delta: JSON.stringify(d.args), partial: output });
-					stream.push({ type: "toolcall_end", contentIndex: i, toolCall, partial: output });
-					if (debug) text(debug.trim());
-					return finish("toolUse");
+				if (plan.calls.length === 0) {
+					text((plan.notes.length ? `${plan.notes.join("\n")}. Please say it.` : `No tool matches this request. Tools: ${usable.map((t) => t.name).join(", ")}.`) + debug);
+					return finish("stop", engine.usage.input);
 				}
-
-				const pct = (x: number) => `${Math.round(x * 100)}%`;
-				const reply =
-					d.kind === "call" ? `DRY RUN ${JSON.stringify({ tool: d.name, args: d.args, confidence: d.confidence })}`
-					: d.kind === "none" ? `No tool matches this request. Tools: ${usable.map((t) => t.name).join(", ")}.`
-					: d.kind === "unsure" ? `Not sure enough to run ${d.name} (${pct(d.confidence)}, needs ${pct(config.minConfidence)}). Please rephrase.`
-					: `${d.name} needs: ${d.missing.join(", ")}. Please say it.`;
-				text(reply + debug);
-				finish("stop");
+				if (config.dryRun) {
+					text(`DRY RUN ${JSON.stringify({ calls: plan.calls, ordered: plan.ordered, notes: plan.notes })}` + debug);
+					return finish("stop", engine.usage.input);
+				}
+				const first = plan.ordered ? plan.calls.slice(0, 1) : plan.calls;
+				savePlan({ pending: plan.ordered ? plan.calls.slice(1) : [], ordered: plan.ordered, skipped: plan.notes });
+				emitCalls(first, tag);
+				if (debug) text(debug.trim());
+				finish("toolUse", engine.usage.input);
 			} catch (error) {
 				output.stopReason = options?.signal?.aborted ? "aborted" : "error";
 				output.errorMessage = error instanceof Error ? error.message : String(error);
@@ -236,18 +420,43 @@ export default function (pi: ExtensionAPI) {
 			}
 			const chosen = new Set(config.tools.filter((n) => candidates.includes(n) || !active.has(n)));
 			const label = (n: string) => `${chosen.has(n) ? "[x]" : "[ ]"} ${n}${risky.has(n) ? "  ⚠ can change files or run commands" : ""}`;
+			// Checklist: ↑/↓ move, Space toggles, Enter saves, Esc cancels. Enabling a risky tool closes the
+			// list to ask for confirmation, then reopens it on the same row.
+			const clip = (s: string, w: number) => (s.length > w ? `${s.slice(0, Math.max(0, w - 1))}…` : s);
+			let cursor = 0;
 			for (;;) {
-				const done = `Save (${chosen.size} enabled)`;
-				const pick = await ctx.ui.select(
-					`${status}\n\nEnter toggles a tool. Only active tools whose arguments are enums, booleans, numbers or text are listed.`,
-					[done, ...candidates.map(label)],
-				);
-				if (pick === undefined) return;
-				if (pick === done) break;
-				const name = candidates.find((n) => pick === label(n));
-				if (!name) continue;
-				if (chosen.has(name)) chosen.delete(name);
-				else if (!risky.has(name) || (await ctx.ui.confirm(`Enable ${name}?`, "The engine runs tools without a model reviewing the call. Enable it only if a wrong guess is harmless."))) chosen.add(name);
+				const result = await ctx.ui.custom<{ save: boolean } | { confirm: string } | undefined>((tui, theme, keybindings, done) => ({
+					render(width: number): string[] {
+						const rows = candidates.map((n, i) => {
+							const line = `${i === cursor ? "›" : " "} ${label(n)}`;
+							return i === cursor ? theme.fg("accent", clip(line, width)) : clip(line, width);
+						});
+						return [
+							...status.split("\n").map((l) => theme.fg("muted", clip(l, width))),
+							"",
+							...(rows.length ? rows : [theme.fg("warning", "No eligible tools: only active tools whose arguments are enums, booleans, numbers or text are listed.")]),
+							"",
+							theme.fg("dim", clip(`↑↓ move · Space toggle · Enter save (${chosen.size} enabled) · Esc cancel`, width)),
+						];
+					},
+					handleInput(data: string): void {
+						if (keybindings.matches(data, "tui.select.cancel")) return done(undefined);
+						if (keybindings.matches(data, "tui.select.confirm")) return done({ save: true });
+						if (keybindings.matches(data, "tui.select.up")) cursor = (cursor - 1 + candidates.length) % Math.max(1, candidates.length);
+						else if (keybindings.matches(data, "tui.select.down")) cursor = (cursor + 1) % Math.max(1, candidates.length);
+						else if (data === " " && candidates[cursor]) {
+							const name = candidates[cursor];
+							if (chosen.has(name)) chosen.delete(name);
+							else if (risky.has(name)) return done({ confirm: name });
+							else chosen.add(name);
+						} else return;
+						tui.requestRender();
+					},
+					invalidate() {},
+				}));
+				if (result === undefined) return;
+				if ("save" in result) break;
+				if (await ctx.ui.confirm(`Enable ${result.confirm}?`, "The engine runs tools without a model reviewing the call. Enable it only if a wrong guess is harmless.")) chosen.add(result.confirm);
 			}
 			saveTools(file, [...chosen].sort());
 			ctx.ui.notify(`Instinct tools saved to ${file}: ${[...chosen].join(", ") || "none"}`, "info");

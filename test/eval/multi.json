@@ -1,0 +1,18 @@
+[
+ {"q":"éteins le salon et mets la musique pour dormir","calls":[["lights",{"room":"salon","on":false}],["routine",{"name":"sleep"}]]},
+ {"q":"baisse le son de la cuisine à 20 et allume la cuisine à 30%","calls":[["speaker",{"speaker":"cuisine","action":"volume","level":20}],["lights",{"room":"cuisine","on":true,"brightness":30}]]},
+ {"q":"éteins tout, pause la musique dans la chambre et la cuisine","calls":[["lights",{"room":"all","on":false}],["speaker",{"speaker":"chambre","action":"pause"}],["speaker",{"speaker":"cuisine","action":"pause"}]]},
+ {"q":"allume la chambre et le salon","calls":[["lights",{"room":"chambre","on":true}],["lights",{"room":"salon","on":true}]]},
+ {"q":"monte le son au salon, puis passe à la chanson suivante","calls":[["speaker",{"speaker":"salon","action":"up"}],["speaker",{"speaker":"salon","action":"next"}]]},
+ {"q":"lights off in the kitchen then skip the song on the TV","calls":[["lights",{"room":"cuisine","on":false}],["speaker",{"speaker":"tv-salon","action":"next"}]]},
+ {"q":"pause the music in the living room and the bedroom","calls":[["speaker",{"speaker":"salon","action":"pause"}],["speaker",{"speaker":"chambre","action":"pause"}]]},
+ {"q":"je vais me coucher: éteins le salon, allume la chambre à 20% et mets la musique pour dormir","calls":[["lights",{"room":"salon","on":false}],["lights",{"room":"chambre","on":true,"brightness":20}],["routine",{"name":"sleep"}]]},
+ {"q":"volume 15 dans la chambre et 25 dans la cuisine","calls":[["speaker",{"speaker":"chambre","action":"volume","level":15}],["speaker",{"speaker":"cuisine","action":"volume","level":25}]]},
+ {"q":"éteins la chambre","calls":[["lights",{"room":"chambre","on":false}]]},
+ {"q":"allume le salon à 30%","calls":[["lights",{"room":"salon","on":true,"brightness":30}]]},
+ {"q":"pause et remets la musique au salon","calls":[["speaker",{"speaker":"salon","action":"pause"}],["speaker",{"speaker":"salon","action":"resume"}]]},
+ {"q":"quelle heure est-il ?","calls":[]},
+ {"q":"éteins la cuisine et dis-moi la météo","calls":[["lights",{"room":"cuisine","on":false}]]},
+ {"q":"turn on the bedroom and kitchen lights","calls":[["lights",{"room":"chambre","on":true}],["lights",{"room":"cuisine","on":true}]]},
+ {"q":"merci, c'est parfait","calls":[]}
+]

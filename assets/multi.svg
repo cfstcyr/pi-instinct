@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768186"/></marker>
+    <style>
+      .card{fill:#1c2023;stroke:#3a4247;stroke-width:2}
+      .hot{fill:#1d1a2b;stroke:#a08ed5;stroke-width:2}
+      .well{fill:#14171a}
+      .t{fill:#dfe1e4;font-size:22px;font-weight:700}
+      .s{fill:#a5aab0;font-size:15px}
+      .m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:14px}
+      .n{fill:#cd9a22;font-size:13px;font-weight:700;letter-spacing:2px}
+      .ln{stroke:#768186;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1280" height="600" rx="24" fill="#14171a"/>
+  <text x="60" y="64" fill="#dfe1e4" font-size="30" font-weight="800">Several commands in one message</text>
+  <text x="60" y="94" class="s">Code cuts the message. The model reads each part with the full message around it.</text>
+
+  <rect class="card" x="60" y="130" width="1160" height="70" rx="14"/>
+  <text x="84" y="160" class="n">MESSAGE</text>
+  <text x="84" y="186" class="m" fill="#dfe1e4" font-size="17">"turn off the living room, set the bedroom lights to 20% and play the sleep music"</text>
+
+  <g>
+    <rect class="hot" x="60" y="240" width="370" height="150" rx="14"/>
+    <text x="80" y="268" class="n">PART 1</text>
+    <text x="80" y="296" class="m" fill="#dfe1e4">"turn off the living room"</text>
+    <rect class="well" x="80" y="316" width="330" height="54" rx="8"/>
+    <text x="96" y="349" class="m" fill="#69add0">lights(living-room, off)</text>
+
+    <rect class="hot" x="455" y="240" width="370" height="150" rx="14"/>
+    <text x="475" y="268" class="n">PART 2</text>
+    <text x="475" y="296" class="m" fill="#dfe1e4" font-size="13">"set the bedroom lights to 20%"</text>
+    <rect class="well" x="475" y="316" width="330" height="54" rx="8"/>
+    <text x="491" y="349" class="m" fill="#69add0">lights(bedroom, on, 20)</text>
+
+    <rect class="hot" x="850" y="240" width="370" height="150" rx="14"/>
+    <text x="870" y="268" class="n">PART 3</text>
+    <text x="870" y="296" class="m" fill="#dfe1e4">"play the sleep music"</text>
+    <rect class="well" x="870" y="316" width="330" height="54" rx="8"/>
+    <text x="886" y="349" class="m" fill="#69add0">routine(sleep)</text>
+  </g>
+  <path class="ln" d="M245 202 V234"/><path class="ln" d="M640 202 V234"/><path class="ln" d="M1035 202 V234"/>
+  <text x="60" y="414" class="s">Planned in parallel (~0.7 s). An empty required argument gets one more, tool-specific pass; still empty means it asks.</text>
+
+  <rect class="card" x="60" y="440" width="560" height="130" rx="14"/>
+  <text x="84" y="470" class="n">RETRY ONCE · ORDER</text>
+  <text x="84" y="500" class="s">A call whose tool reports a failure runs once more.</text>
+  <text x="84" y="526" class="s">Parts joined by "then" run one after the other; a step</text>
+  <text x="84" y="550" class="s">that still fails skips the steps after it.</text>
+
+  <rect class="card" x="660" y="440" width="560" height="130" rx="14"/>
+  <text x="684" y="470" class="n">FOLLOW-UP</text>
+  <text x="684" y="500" class="m" fill="#dfe1e4">"and the kitchen too"</text>
+  <rect class="well" x="684" y="514" width="512" height="40" rx="8"/>
+  <text x="700" y="540" class="m" fill="#68b78d">lights(kitchen, on, 20)   ← reuses the last call</text>
+</svg>

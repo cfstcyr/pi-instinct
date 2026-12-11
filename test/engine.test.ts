@@ -59,3 +59,38 @@ test("summarize marks failures from isError, ok:false and per-item status", () =
 	assert.equal(summarize([r("lights", { ok: false, report: [{ name: "Lamp", status: "unconfirmed" }, { name: "B", status: "confirmed" }] })]), "✗ lights: failed, Lamp: unconfirmed");
 	assert.equal(summarize([r("x", "plain text", true)]), "✗ x: plain text");
 });
+
+import { complete, dedupe, isOrdered, missingArgs, partState, refillFields, splitParts } from "../src/engine.ts";
+
+test("splitParts cuts on joiners and keeps one part for a single command", () => {
+	assert.deepEqual(splitParts("éteins le salon et mets la musique pour dormir."), ["éteins le salon", "mets la musique pour dormir"]);
+	assert.deepEqual(splitParts("lights off in the kitchen then skip the song, thanks"), ["lights off in the kitchen", "skip the song", "thanks"]);
+	assert.deepEqual(splitParts("éteins la chambre"), ["éteins la chambre"]);
+	assert.equal(isOrdered("allume la cuisine, puis éteins le salon"), true);
+	assert.equal(isOrdered("allume la cuisine et le salon"), false);
+});
+
+test("partState gives the full request around a part, and the previous call for follow-ups", () => {
+	const s = partState({ message: "allume la chambre et le salon", part: "le salon", languages: "French or English" });
+	assert.match(s, /Full request from the user \(French or English\): allume la chambre et le salon\nPart to handle now: "le salon"/);
+	assert.equal(partState({ message: "éteins tout", languages: "English" }), "Request from the user (English): éteins tout");
+	const f = partState({ message: "et la cuisine aussi", languages: "French", previous: [{ name: "lights", args: { room: "salon", on: false } }] });
+	assert.match(f, /^Previous command, already done: lights\(room=salon, on=false\)\nNew request/);
+});
+
+test("refill asks only for missing arguments, required enums non-null", () => {
+	const { fields, args } = buildFields(tools);
+	const call = { name: "lights", args: { on: true } };
+	assert.deepEqual(missingArgs(call, args.lights, "allume le salon"), ["room"]);
+	assert.deepEqual(missingArgs(call, args.lights, "allume le salon à 30%"), ["room", "brightness"]);
+	const r = refillFields(fields, call, args.lights, ["room"]);
+	assert.deepEqual(Object.keys(r), ["lights.room", "lights.on", "lights.brightness"]);
+	assert.equal(r["lights.room"].nullable, false);
+	assert.equal(complete(call, args.lights), false);
+	assert.equal(complete({ name: "lights", args: { room: "salon", on: true } }, args.lights), true);
+});
+
+test("dedupe keeps order and drops exact repeats", () => {
+	const a = { name: "speaker", args: { speaker: "salon", action: "next" } };
+	assert.deepEqual(dedupe([a, undefined, { ...a, args: { action: "next", speaker: "salon" } }]), [a]);
+});

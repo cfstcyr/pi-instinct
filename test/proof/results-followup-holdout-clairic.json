@@ -1,0 +1,159 @@
+{
+ "model": "clairic",
+ "set": "followup-holdout",
+ "ok": 6,
+ "total": 6,
+ "date": "2026-12-11T14:54:36.869Z",
+ "rows": [
+  {
+   "q": "et la chambre aussi",
+   "prev": "speaker(speaker=cuisine, action=volume, level=25)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "volume",
+      "level": 25
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "level": 25,
+      "action": "volume"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 6799
+  },
+  {
+   "q": "same in the bedroom",
+   "prev": "lights(room=salon, on=true, brightness=30)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": true,
+      "brightness": 30
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 8285
+  },
+  {
+   "q": "et la cuisine à 10",
+   "prev": "speaker(speaker=salon, action=volume, level=18)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "action": "volume",
+      "level": 10
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "cuisine",
+      "level": 10,
+      "action": "volume"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5542
+  },
+  {
+   "q": "et éteins la chambre aussi",
+   "prev": "lights(room=cuisine, on=false)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "chambre",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 7363
+  },
+  {
+   "q": "et éteins le salon",
+   "prev": "routine(name=sleep)",
+   "want": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ]
+   ],
+   "got": [
+    [
+     "lights",
+     {
+      "room": "salon",
+      "on": false
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 5496
+  },
+  {
+   "q": "encore une",
+   "prev": "speaker(speaker=chambre, action=next)",
+   "want": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "next"
+     }
+    ]
+   ],
+   "got": [
+    [
+     "speaker",
+     {
+      "speaker": "chambre",
+      "action": "next"
+     }
+    ]
+   ],
+   "pass": true,
+   "ms": 7346
+  }
+ ]
+}

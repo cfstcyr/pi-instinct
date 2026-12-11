@@ -1,0 +1,504 @@
+[
+{
+"q": "ferme les lumières du salon et de la chambre",
+"calls": [
+[
+"lights",
+{
+"room": "salon",
+"on": false
+}
+],
+[
+"lights",
+{
+"room": "chambre",
+"on": false
+}
+]
+]
+},
+{
+"q": "mets une ambiance calme et baisse la cuisine à 10",
+"calls": [
+[
+"routine",
+{
+"name": "quiet-night"
+}
+],
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "volume",
+"level": 10
+}
+]
+]
+},
+{
+"q": "skip the track in the kitchen and turn it up",
+"calls": [
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "next"
+}
+],
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "up"
+}
+]
+]
+},
+{
+"q": "allume la cuisine, puis éteins le salon",
+"calls": [
+[
+"lights",
+{
+"room": "cuisine",
+"on": true
+}
+],
+[
+"lights",
+{
+"room": "salon",
+"on": false
+}
+]
+]
+},
+{
+"q": "bedroom lights at 40 percent and pause the bedroom speaker",
+"calls": [
+[
+"lights",
+{
+"room": "chambre",
+"on": true,
+"brightness": 40
+}
+],
+[
+"speaker",
+{
+"speaker": "chambre",
+"action": "pause"
+}
+]
+]
+},
+{
+"q": "on part: éteins tout et arrête la musique au salon",
+"calls": [
+[
+"lights",
+{
+"room": "all",
+"on": false
+}
+],
+[
+"speaker",
+{
+"speaker": "salon",
+"action": "pause"
+}
+]
+]
+},
+{
+"q": "chanson suivante dans la chambre",
+"calls": [
+[
+"speaker",
+{
+"speaker": "chambre",
+"action": "next"
+}
+]
+]
+},
+{
+"q": "un peu plus fort au salon et dans la cuisine",
+"calls": [
+[
+"speaker",
+{
+"speaker": "salon",
+"action": "up"
+}
+],
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "up"
+}
+]
+]
+},
+{
+"q": "surprends-moi avec de la musique et allume le salon",
+"calls": [
+[
+"routine",
+{
+"name": "random"
+}
+],
+[
+"lights",
+{
+"room": "salon",
+"on": true
+}
+]
+]
+},
+{
+"q": "rappelle-moi d'appeler maman et éteins la chambre",
+"calls": [
+[
+"lights",
+{
+"room": "chambre",
+"on": false
+}
+]
+]
+},
+{
+"q": "lights off everywhere",
+"calls": [
+[
+"lights",
+{
+"room": "all",
+"on": false
+}
+]
+]
+},
+{
+"q": "c'est quoi la recette de lasagne",
+"calls": []
+},
+{
+"q": "set the living room to 12 and the TV to 30",
+"calls": [
+[
+"speaker",
+{
+"speaker": "salon",
+"action": "volume",
+"level": 12
+}
+],
+[
+"speaker",
+{
+"speaker": "tv-salon",
+"action": "volume",
+"level": 30
+}
+]
+]
+},
+{
+"q": "allume la chambre à 10% puis lance la musique pour dormir",
+"calls": [
+[
+"lights",
+{
+"room": "chambre",
+"on": true,
+"brightness": 10
+}
+],
+[
+"routine",
+{
+"name": "sleep"
+}
+]
+]
+},
+{
+"q": "éteins la cuisine et le salon",
+"calls": [
+[
+"lights",
+{
+"room": "cuisine",
+"on": false
+}
+],
+[
+"lights",
+{
+"room": "salon",
+"on": false
+}
+]
+]
+},
+{
+"q": "baisse le salon à 15 et pause la cuisine",
+"calls": [
+[
+"speaker",
+{
+"speaker": "salon",
+"action": "volume",
+"level": 15
+}
+],
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "pause"
+}
+]
+]
+},
+{
+"q": "turn off the living room lights and play something random",
+"calls": [
+[
+"lights",
+{
+"room": "salon",
+"on": false
+}
+],
+[
+"routine",
+{
+"name": "random"
+}
+]
+]
+},
+{
+"q": "allume tout puis mets la soirée au lac émeraude",
+"calls": [
+[
+"lights",
+{
+"room": "all",
+"on": true
+}
+],
+[
+"routine",
+{
+"name": "soiree-lac-emeraude"
+}
+]
+]
+},
+{
+"q": "next song on the TV and lower the kitchen",
+"calls": [
+[
+"speaker",
+{
+"speaker": "tv-salon",
+"action": "next"
+}
+],
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "down"
+}
+]
+]
+},
+{
+"q": "kitchen lights at 60% and bedroom lights off",
+"calls": [
+[
+"lights",
+{
+"room": "cuisine",
+"on": true,
+"brightness": 60
+}
+],
+[
+"lights",
+{
+"room": "chambre",
+"on": false
+}
+]
+]
+},
+{
+"q": "remets la musique dans la chambre, merci",
+"calls": [
+[
+"speaker",
+{
+"speaker": "chambre",
+"action": "resume"
+}
+]
+]
+},
+{
+"q": "bonne nuit: éteins tout et lance la musique pour dormir",
+"calls": [
+[
+"lights",
+{
+"room": "all",
+"on": false
+}
+],
+[
+"routine",
+{
+"name": "sleep"
+}
+]
+]
+},
+{
+"q": "monte le volume de la télé et éteins le salon",
+"calls": [
+[
+"speaker",
+{
+"speaker": "tv-salon",
+"action": "up"
+}
+],
+[
+"lights",
+{
+"room": "salon",
+"on": false
+}
+]
+]
+},
+{
+"q": "pause everything in the kitchen and the living room",
+"calls": [
+[
+"speaker",
+{
+"speaker": "cuisine",
+"action": "pause"
+}
+],
+[
+"speaker",
+{
+"speaker": "salon",
+"action": "pause"
+}
+]
+]
+},
+{
+"q": "allume la chambre à 50% et baisse le son de la chambre à 5",
+"calls": [
+[
+"lights",
+{
+"room": "chambre",
+"on": true,
+"brightness": 50
+}
+],
+[
+"speaker",
+{
+"speaker": "chambre",
+"action": "volume",
+"level": 5
+}
+]
+]
+},
+{
+"q": "what's on my calendar and turn on the kitchen",
+"calls": [
+[
+"lights",
+{
+"room": "cuisine",
+"on": true
+}
+]
+]
+},
+{
+"q": "envoie un texto à Marie",
+"calls": []
+},
+{
+"q": "skip, then skip again in the bedroom",
+"calls": [
+[
+"speaker",
+{
+"speaker": "chambre",
+"action": "next"
+}
+]
+]
+},
+{
+"q": "volume 20 au salon",
+"calls": [
+[
+"speaker",
+{
+"speaker": "salon",
+"action": "volume",
+"level": 20
+}
+]
+]
+},
+{
+"q": "éteins le salon, la chambre et la cuisine",
+"calls": [
+[
+"lights",
+{
+"room": "salon",
+"on": false
+}
+],
+[
+"lights",
+{
+"room": "chambre",
+"on": false
+}
+],
+[
+"lights",
+{
+"room": "cuisine",
+"on": false
+}
+]
+]
+}
+]
