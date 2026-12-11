@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- Development: strict TypeScript check (`npm run typecheck`) and Biome (`npm run lint`); `npm run check` runs both
+  and the tests.
+- Code split into modules (`src/planner.ts`, `src/stream.ts`, `src/turn.ts`, `src/plan.ts`, `src/test-hooks.ts`),
+  with real types instead of `any`. No change in behaviour.
+- An invalid `PI_INSTINCT_TIMEOUT_MS` falls back to 10000 instead of breaking every request.
+- A damaged plan in the transcript is ignored (treated as no plan) instead of failing the turn.
+
 ## [0.4.0] - 2026-12-11
 
 - Acts on tool results: after tools run, the request and every call with its result go back to the model,

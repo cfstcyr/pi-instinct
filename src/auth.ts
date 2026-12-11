@@ -10,32 +10,42 @@
  */
 import { execFile } from "node:child_process";
 import type { ApiKeyCredential, AuthInteraction, OAuthCredential, ProviderAuth } from "@earendil-works/pi-ai";
+import { isRecord } from "./engine.ts";
+import { DEFAULT_CF_API, readEndpoints } from "./test-hooks.ts";
 
-export const CF_API = process.env.PI_INSTINCT_CF_API ?? "https://api.cloudflare.com/client/v4";
+/** Where the Cloudflare API and model requests go; tests point these at local servers. */
+export type Endpoints = { cfApi: string; runBase?: string };
 /** Re-ask wrangler this often. Its OAuth tokens last about an hour. */
 const WRANGLER_TOKEN_TTL_MS = 20 * 60_000;
 const TOKEN_HELP = "https://dash.cloudflare.com/profile/api-tokens";
 
-/** PI_INSTINCT_CF_RUN_BASE points model requests at a test server. */
-export const runBaseUrl = (accountId: string) => process.env.PI_INSTINCT_CF_RUN_BASE ?? `${CF_API}/accounts/${accountId}/ai/run`;
+export const runBaseUrl = (endpoints: Endpoints, accountId: string) =>
+	endpoints.runBase ?? `${endpoints.cfApi}/accounts/${accountId}/ai/run`;
 
 type Account = { id: string; name: string };
 
 /** Accounts the token can see. Throws a readable error for a bad token. */
-export async function listAccounts(token: string, signal?: AbortSignal): Promise<Account[]> {
-	const res = await fetch(`${CF_API}/accounts?per_page=50`, { headers: { authorization: `Bearer ${token}` }, signal });
-	const body: any = await res.json().catch(() => ({}));
-	if (!res.ok || body.success === false) {
-		const msg = body.errors?.map((e: any) => e.message).join("; ") || res.statusText;
-		throw new Error(`Cloudflare rejected the token (HTTP ${res.status}: ${msg}).`);
+export async function listAccounts(token: string, signal?: AbortSignal, cfApi = DEFAULT_CF_API): Promise<Account[]> {
+	const res = await fetch(`${cfApi}/accounts?per_page=50`, { headers: { authorization: `Bearer ${token}` }, signal });
+	const body: unknown = await res.json().catch(() => ({}));
+	const parsed = isRecord(body) ? body : {};
+	if (!res.ok || parsed.success === false) {
+		throw new Error(`Cloudflare rejected the token (HTTP ${res.status}: ${errorMessages(parsed.errors) || res.statusText}).`);
 	}
-	return (body.result ?? []).map((a: any) => ({ id: a.id, name: a.name }));
+	const accounts = Array.isArray(parsed.result) ? parsed.result.filter(isRecord) : [];
+	return accounts.map((account) => ({ id: String(account.id), name: String(account.name) }));
+}
+
+/** Cloudflare's `errors: [{ message }]` joined, or "" when there are none. */
+export function errorMessages(errors: unknown): string {
+	if (!Array.isArray(errors)) return "";
+	return errors.map((error) => (isRecord(error) ? String(error.message) : "")).join("; ");
 }
 
 /** One account: the only one, or the user's choice. */
-async function chooseAccount(token: string, interaction: AuthInteraction): Promise<Account> {
+async function chooseAccount(token: string, interaction: AuthInteraction, cfApi: string): Promise<Account> {
 	interaction.notify({ type: "progress", message: "Looking up your Cloudflare accounts…" });
-	const accounts = await listAccounts(token, interaction.signal);
+	const accounts = await listAccounts(token, interaction.signal, cfApi);
 	if (accounts.length === 0)
 		throw new Error("This token cannot see any Cloudflare account. Give it access to the account that runs Workers AI.");
 	if (accounts.length === 1) return accounts[0];
@@ -57,7 +67,7 @@ export function wranglerToken(signal?: AbortSignal): Promise<string> {
 			["auth", "token", "--json"],
 			{ timeout: 30_000, signal, env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
 			(error, stdout) => {
-				if (error && (error as any).code === "ENOENT") {
+				if (error && (error as NodeJS.ErrnoException).code === "ENOENT") {
 					return reject(
 						new Error(
 							"Wrangler is not installed or not on PATH. Install it (npm i -g wrangler, or mise use -g npm:wrangler), then run `wrangler login`.",
@@ -65,16 +75,19 @@ export function wranglerToken(signal?: AbortSignal): Promise<string> {
 					);
 				}
 				try {
-					const token = JSON.parse(stdout).token;
+					const parsed: unknown = JSON.parse(stdout);
+					const token = isRecord(parsed) ? parsed.token : undefined;
 					if (typeof token === "string" && token) return resolve(token);
-				} catch {}
+				} catch {
+					// Not JSON: wrangler printed a login prompt or an error. Handled below.
+				}
 				reject(new Error("Wrangler has no login. Run `wrangler login`, then try again."));
 			},
 		);
 	});
 }
 
-export function createAuth(): ProviderAuth {
+export function createAuth(endpoints: Endpoints = readEndpoints()): ProviderAuth {
 	return {
 		apiKey: {
 			name: "Cloudflare API token",
@@ -86,7 +99,7 @@ export function createAuth(): ProviderAuth {
 				});
 				const key = (await interaction.prompt({ type: "secret", message: "Cloudflare API token", signal: interaction.signal })).trim();
 				if (!key) throw new Error("No token entered.");
-				const account = await chooseAccount(key, interaction);
+				const account = await chooseAccount(key, interaction, endpoints.cfApi);
 				interaction.notify({
 					type: "info",
 					message: `Using Cloudflare account "${account.name}". Next: /model instinct/clairic, then /instinct to choose tools.`,
@@ -104,7 +117,7 @@ export function createAuth(): ProviderAuth {
 				const accountId = credential?.env?.CLOUDFLARE_ACCOUNT_ID ?? (await ctx.env("CLOUDFLARE_ACCOUNT_ID"));
 				if (!key || !accountId) return undefined;
 				return {
-					auth: { apiKey: key, baseUrl: runBaseUrl(accountId) },
+					auth: { apiKey: key, baseUrl: runBaseUrl(endpoints, accountId) },
 					source: credential?.key ? "stored token" : "CLOUDFLARE_API_KEY",
 				};
 			},
@@ -116,7 +129,7 @@ export function createAuth(): ProviderAuth {
 			async login(interaction): Promise<OAuthCredential> {
 				interaction.notify({ type: "progress", message: "Asking wrangler for its token…" });
 				const token = await wranglerToken(interaction.signal);
-				const account = await chooseAccount(token, interaction);
+				const account = await chooseAccount(token, interaction, endpoints.cfApi);
 				interaction.notify({
 					type: "info",
 					message: `Using Cloudflare account "${account.name}" through wrangler. Next: /model instinct/clairic, then /instinct to choose tools.`,
@@ -129,7 +142,7 @@ export function createAuth(): ProviderAuth {
 				return { ...credential, type: "oauth", access: token, expires: Date.now() + WRANGLER_TOKEN_TTL_MS };
 			},
 			async toAuth(credential) {
-				return { apiKey: credential.access, baseUrl: runBaseUrl(String(credential.accountId)) };
+				return { apiKey: credential.access, baseUrl: runBaseUrl(endpoints, String(credential.accountId)) };
 			},
 		},
 	};

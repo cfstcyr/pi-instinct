@@ -1,10 +1,39 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
-	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-	"files": { "includes": ["**", "!test/proof", "!package-lock.json", "!assets"] },
-	"formatter": { "indentStyle": "tab", "lineWidth": 140 },
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"includes": ["**", "!test/proof", "!package-lock.json", "!assets"]
+	},
+	"formatter": {
+		"indentStyle": "tab",
+		"lineWidth": 140
+	},
 	"linter": {
 		"enabled": true,
-		"rules": { "preset": "recommended", "suspicious": { "noExplicitAny": "warn" } }
-	}
+		"rules": {
+			"preset": "recommended",
+			"suspicious": {
+				"noExplicitAny": "error"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["test/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noExplicitAny": "off"
+					},
+					"style": {
+						"noNonNullAssertion": "off"
+					}
+				}
+			}
+		}
+	]
 }

@@ -136,14 +136,14 @@ project can have its own tools.
 { "tools": ["lights", "speaker", "routine"], "minConfidence": 0.6, "languages": "French or English" }
 ```
 
-| Setting         | Environment variable             | Default             | Meaning                                                         |
-| --------------- | -------------------------------- | ------------------- | --------------------------------------------------------------- |
-| `tools`         | `PI_INSTINCT_TOOLS` (comma list) | none                | Tools the engine may call                                       |
-| `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE`     | `0.6`               | Below this, it asks instead of acting                           |
-| `languages`     | `PI_INSTINCT_LANGUAGES`          | `French or English` | Named in the request; this improved accuracy in tests           |
-|                 | `PI_INSTINCT_DRY_RUN=1`          | off                 | Print the planned calls instead of running them                 |
-|                 | `PI_INSTINCT_TIMEOUT_MS`         | `10000`             | Per-request timeout; a request that times out is sent once more |
-|                 | `PI_INSTINCT_DEBUG=1`            | off                 | Add the model's raw answers to the reply                        |
+| Setting         | Environment variable             | Default             | Meaning                                                                                         |
+| --------------- | -------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
+| `tools`         | `PI_INSTINCT_TOOLS` (comma list) | none                | Tools the engine may call                                                                       |
+| `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE`     | `0.6`               | Below this, it asks instead of acting                                                           |
+| `languages`     | `PI_INSTINCT_LANGUAGES`          | `French or English` | Named in the request; this improved accuracy in tests                                           |
+|                 | `PI_INSTINCT_DRY_RUN=1`          | off                 | Print the planned calls instead of running them                                                 |
+|                 | `PI_INSTINCT_TIMEOUT_MS`         | `10000`             | Per-request timeout; a request that times out is sent once more. Not a positive number: `10000` |
+|                 | `PI_INSTINCT_DEBUG=1`            | off                 | Add the model's raw answers to the reply                                                        |
 
 ## Limits
 
@@ -156,10 +156,23 @@ project can have its own tools.
 - The engine runs tools without a model reviewing the call. `/instinct` asks for confirmation before it enables
   `bash`, `write`, `edit`, or any tool marked destructive.
 
+## Development
+
+```sh
+npm ci              # dev tools: TypeScript, Biome, Pi types
+npm run typecheck   # strict tsc, no emit (Node runs the .ts files directly)
+npm run lint        # biome check: format and lint
+npm run check       # typecheck + lint + test
+```
+
+Test hooks, read once in `src/test-hooks.ts`: `PI_INSTINCT_CF_API` and `PI_INSTINCT_CF_RUN_BASE` point the
+Cloudflare API and model requests at local servers; `PI_INSTINCT_PREVIOUS` (JSON list of `{name, args}`) stands
+in for the previous turn in evals. `PI_INSTINCT_DUMP=<file>` appends each request payload to a file.
+
 ## Tests
 
 ```sh
-npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (30 tests)
+npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (33 tests)
 node test/eval-live.mjs clairic conditional-holdout  # conditions, through real Pi against a simulated house
 node test/eval.mjs clairic multi-holdout # live accuracy, dry run, needs a project with the tools
 test/live.sh ~/my-project                # real devices, every change undone; log in test/proof/

@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import { isRecord } from "./engine.ts";
 
 export interface InstinctConfig {
 	tools: string[];
@@ -22,13 +23,16 @@ export const agentDir = () => process.env.PI_CODING_AGENT_DIR ?? path.join(homed
 export const globalFile = () => path.join(agentDir(), "instinct.json");
 export const projectFile = (cwd: string) => path.join(cwd, ".pi", "instinct.json");
 
-function readJson(file: string): Record<string, any> {
+function readJson(file: string): Record<string, unknown> {
 	if (!existsSync(file)) return {};
+	let parsed: unknown;
 	try {
-		return JSON.parse(readFileSync(file, "utf8"));
-	} catch (e) {
-		throw new Error(`${file} is not valid JSON: ${(e as Error).message}`);
+		parsed = JSON.parse(readFileSync(file, "utf8"));
+	} catch (error) {
+		throw new Error(`${file} is not valid JSON: ${(error as Error).message}`);
 	}
+	if (!isRecord(parsed)) throw new Error(`${file} must hold a JSON object.`);
+	return parsed;
 }
 
 export function loadConfig(cwd: string): InstinctConfig {
@@ -55,4 +59,12 @@ export function saveTools(file: string, tools: string[]) {
 	const current = readJson(file);
 	mkdirSync(path.dirname(file), { recursive: true });
 	writeFileSync(file, `${JSON.stringify({ ...current, tools }, null, 2)}\n`);
+}
+
+export const DEFAULT_TIMEOUT_MS = 10_000;
+
+/** Per-request timeout from PI_INSTINCT_TIMEOUT_MS; anything but a positive number falls back to 10 s. */
+export function requestTimeoutMs(raw: string | undefined = process.env.PI_INSTINCT_TIMEOUT_MS): number {
+	const value = Number(raw);
+	return raw !== undefined && raw.trim() !== "" && Number.isFinite(value) && value > 0 ? value : DEFAULT_TIMEOUT_MS;
 }

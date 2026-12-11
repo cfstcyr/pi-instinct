@@ -2,7 +2,9 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildFields, decide, mappable, summarize } from "../src/engine.ts";
+import { requestTimeoutMs } from "../src/config.ts";
+import { buildFields, decide, isFailure, mappable, summarize } from "../src/engine.ts";
+import { decodePlan, encodePlan } from "../src/plan.ts";
 
 const tools: any[] = [
 	{
@@ -72,6 +74,7 @@ test("none, low confidence, and missing required args never call", () => {
 		kind: "missing",
 		name: "lights",
 		missing: ["room"],
+		args: { on: true },
 	});
 	assert.deepEqual((decide({ tool: a("lights"), "lights.room": a("salon", 0.3), "lights.on": a(true) }, args, 0.6) as any).missing, [
 		"room",
@@ -138,7 +141,7 @@ test("refill asks only for missing arguments, required enums non-null", () => {
 	const call = { name: "lights", args: { on: true } };
 	assert.deepEqual(missingArgs(call, args.lights, "allume le salon"), ["room"]);
 	assert.deepEqual(missingArgs(call, args.lights, "allume le salon à 30%"), ["room", "brightness"]);
-	const r = refillFields(fields, call, args.lights, ["room"]);
+	const r = refillFields(fields, call, args.lights);
 	assert.deepEqual(Object.keys(r), ["lights.room", "lights.on", "lights.brightness"]);
 	assert.equal(r["lights.room"].nullable, false);
 	assert.equal(complete(call, args.lights), false);
@@ -160,4 +163,26 @@ test("conditional detection works next to accented letters", () => {
 	assert.equal(isConditional("chanson suivante là où la musique joue"), true);
 	assert.equal(isConditional("allume la cuisine"), false);
 	assert.equal(isConditional("mets la musique au salon"), false);
+});
+
+test("isFailure agrees with summarize", () => {
+	const r = (body: unknown, isError = false) => ({ toolName: "t", isError, content: [{ type: "text", text: JSON.stringify(body) }] });
+	assert.equal(isFailure(r({ ok: true })), false);
+	assert.equal(isFailure(r({ ok: false })), true);
+	assert.equal(isFailure(r({ report: [{ name: "x", status: "unconfirmed" }] })), false);
+	assert.equal(isFailure({ toolName: "t", isError: true, content: "boom" }), true);
+});
+
+test("PI_INSTINCT_TIMEOUT_MS falls back to 10000 when invalid", () => {
+	assert.equal(requestTimeoutMs("2500"), 2500);
+	for (const bad of [undefined, "", "abc", "0", "-5", "Infinity"]) assert.equal(requestTimeoutMs(bad), 10_000);
+});
+
+test("a plan with the wrong shape in the transcript is ignored", () => {
+	const plan = { pending: [{ name: "lights", args: { room: "salon" } }], ordered: true, skipped: ["x"] };
+	assert.deepEqual(decodePlan(encodePlan(plan)), plan);
+	assert.equal(decodePlan("instinct-plan:{not json"), undefined);
+	assert.equal(decodePlan('instinct-plan:{"pending":"x","ordered":true,"skipped":[]}'), undefined);
+	assert.equal(decodePlan('instinct-plan:{"pending":[{"name":1}],"ordered":true,"skipped":[]}'), undefined);
+	assert.equal(decodePlan("other thinking"), undefined);
 });
