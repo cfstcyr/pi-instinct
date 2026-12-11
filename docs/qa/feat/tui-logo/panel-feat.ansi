@@ -1,0 +1,40 @@
+
+ [38;5;174m[48;5;67m▀[49m▀█[39m  [2mv1.9.0[0m
+ [38;5;67m█▀[39m [38;5;179m█[39m [2mescape interrupt · ctrl+c/ctrl+d clear/exit · / commands · ! bash · ctrl+o more[0m
+ [2mPress ctrl+o to show full startup help and loaded resources.[0m
+
+ [2mPi can explain its own features and look up its docs. Ask it how to use or extend Pi.[0m
+
+[38;5;3m[Extensions][39m
+[2m  device.ts, pi-instinct.ts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[0m[38;5;1m[[38;5;3m■[38;5;4m][39m instinct
+[2mLogin: yes (CLOUDFLARE_API_KEY)[0m
+[2mEnabled tools: device[0m
+[2mMin confidence: 0.6[0m
+[2mSettings: /tmp/pi-instinct-tui-logo.tGtJGr/qa/proj/.pi/instinct.json[0m
+
+[38;5;5m› [■] device[39m
+  [ ] read
+  [ ] bash  ⚠ can change files or run commands
+  [ ] write  ⚠ can change files or run commands
+
+[2m↑↓ move · Space toggle · Enter save (1 enabled) · Esc cancel[0m
+[2m/tmp/pi-instinct-tui-logo.tGtJGr/qa/proj[0m
+[2m0.0%/66k (auto)                                                                             (instinct) clairic

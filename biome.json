@@ -6,7 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!test/proof", "!package-lock.json", "!assets"]
+		"includes": ["**", "!test/proof", "!docs/qa", "!package-lock.json", "!assets"]
 	},
 	"formatter": {
 		"indentStyle": "tab",
