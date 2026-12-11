@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="instinct: Pi as a tool-calling engine. &quot;lights off in the bedroom&quot; becomes lights(room: bedroom, on: false)" width="100%">
+  <img src="assets/banner.svg" alt="instinct: Pi, without the chat. &quot;lights off in the bedroom&quot; becomes lights(room: bedroom, on: false)" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://pi.dev"><img alt="Pi package" src="https://img.shields.io/badge/pi-package-f77f00"></a>
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <img alt="Single commands 46/46" src="https://img.shields.io/badge/single-46%2F46-3a8f6c"> <img alt="Several commands 29/30" src="https://img.shields.io/badge/multi-29%2F30-3a8f6c">
-  <img alt="Decision 0.4 s" src="https://img.shields.io/badge/decision-~0.4s-6b5bd2">
+  <a href="https://pi.dev"><img alt="Pi package" src="https://img.shields.io/badge/pi-package-F29A8D?style=flat-square&labelColor=161d27"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-c3c5c8?style=flat-square&labelColor=161d27"></a>
+  <img alt="Single commands 46/46" src="https://img.shields.io/badge/single-46%2F46-387c9f?style=flat-square&labelColor=161d27"> <img alt="Several commands 29/30" src="https://img.shields.io/badge/multi-29%2F30-387c9f?style=flat-square&labelColor=161d27">
+  <img alt="Decision 0.4 s" src="https://img.shields.io/badge/decision-~0.4s-F1BE58?style=flat-square&labelColor=161d27">
 </p>
 
 **instinct** is a [Pi](https://pi.dev) provider that turns Pi into a **tool-calling engine**. There is no
@@ -23,11 +23,11 @@ It acts on instinct: fast (about 0.4 s per decision), cheap (about $0.0003 per c
 That suits commands with a fixed set of choices, like lights, speakers, scenes and routines.
 
 <p align="center">
-  <img src="assets/how-it-works.svg" alt="How instinct works: 1. you say a request; 2. Clairic fills one typed field per tool argument plus a tool field, each with a confidence; 3. Pi runs the chosen tool; 4. a one-line report comes back, with no second model call." width="100%">
+  <img src="assets/how-it-works.svg" alt="Figure 1, how instinct works: 1. you say a request; 2. Clairic fills one typed field per tool argument plus a tool field, each with a confidence; 3. Pi runs the chosen tool; 4. a one-line report comes back, with no second model call. In every figure, coral is the request, blue the decision, yellow the tool call and green the report." width="100%">
 </p>
 
 <p align="center">
-  <img src="assets/compare.svg" alt="A chat model thinks, calls the tool, then writes a reply. instinct decides in 0.4 s, calls the tool and returns a fixed report." width="100%">
+  <img src="assets/compare.svg" alt="Figure 2: a chat model thinks, calls the tool, then writes a reply. instinct decides in 0.4 s, calls the tool and returns a fixed report." width="100%">
 </p>
 
 ## Install
@@ -77,7 +77,7 @@ can be added later as `instinct/<model>`.
 ## Several commands, follow-ups and retries
 
 <p align="center">
-  <img src="assets/multi.svg" alt="One message with three commands is split into parts; each part is read with the full message around it, and all parts run in parallel. Then the engine retries a failed call once, and reports one line per call." width="100%">
+  <img src="assets/multi.svg" alt="Figure 3: one message with three commands is split into parts; each part is read with the full message around it, and all parts run in parallel. Then the engine retries a failed call once, and reports one line per call." width="100%">
 </p>
 
 ```
@@ -180,6 +180,11 @@ test/live.sh ~/my-project                # real devices, every change undone; lo
 
 Sets in `test/eval/`: `cases`, `multi` and `followup` were used for tuning; `holdout`, `multi-holdout` and
 `followup-holdout` were written afterwards and never tuned on. Latest results are in `test/proof/`.
+
+## Images
+
+`uv run scripts/build-assets.py` rebuilds every file in `assets/`. The text in them is drawn as outlines,
+because GitHub blocks fonts inside README images. Edit the wording in the script, not in the SVG files.
 
 ## License
 
