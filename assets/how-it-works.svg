@@ -1,61 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b90b8"/></marker>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#768186"/></marker>
     <style>
-      .card{fill:#141a33;stroke:#2c3566;stroke-width:2}
-      .t{fill:#ffffff;font-size:24px;font-weight:700}
-      .s{fill:#a9adcf;font-size:17px}
-      .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
-      .n{fill:#ffd166;font-size:15px;font-weight:700;letter-spacing:2px}
-      .ln{stroke:#8b90b8;stroke-width:2.5;fill:none;marker-end:url(#a)}
+      .card{fill:#1c2023;stroke:#3a4247;stroke-width:2}
+      .hot{fill:#1d1a2b;stroke:#a08ed5;stroke-width:2}
+      .well{fill:#14171a}
+      .t{fill:#dfe1e4;font-size:23px;font-weight:700}
+      .s{fill:#a5aab0;font-size:16px}
+      .m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:15px}
+      .n{fill:#cd9a22;font-size:14px;font-weight:700;letter-spacing:2px}
+      .ln{stroke:#768186;stroke-width:2.5;fill:none;marker-end:url(#a)}
     </style>
   </defs>
-  <rect width="1280" height="640" rx="24" fill="#0b1020"/>
-  <text x="60" y="70" fill="#ffffff" font-size="34" font-weight="800">How instinct works</text>
-  <text x="60" y="104" class="s">One request in, one tool call out. The model only fills typed fields: it never writes text.</text>
+  <rect width="1280" height="660" rx="24" fill="#14171a"/>
+  <text x="60" y="68" fill="#dfe1e4" font-size="32" font-weight="800">How instinct works</text>
+  <text x="60" y="100" class="s">One request in, one tool call out. The model only fills typed fields. It never writes text.</text>
 
-  <!-- 1 request -->
-  <rect class="card" x="60" y="150" width="270" height="200" rx="16"/>
-  <text x="84" y="186" class="n">1 · REQUEST</text>
-  <text x="84" y="222" class="t">You say</text>
-  <rect x="84" y="244" width="222" height="76" rx="10" fill="#0b1020"/>
-  <text x="100" y="276" class="m" fill="#ffffff">"baisse le son</text>
-  <text x="100" y="300" class="m" fill="#ffffff"> du salon à 20"</text>
+  <rect class="card" x="60" y="140" width="280" height="210" rx="16"/>
+  <text x="84" y="176" class="n">1 · REQUEST</text>
+  <text x="84" y="212" class="t">You say</text>
+  <rect class="well" x="84" y="234" width="232" height="84" rx="10"/>
+  <text x="102" y="268" class="m" fill="#dfe1e4">"baisse le son</text>
+  <text x="102" y="294" class="m" fill="#dfe1e4"> du salon à 20"</text>
 
-  <!-- 2 fields -->
-  <rect class="card" x="390" y="150" width="500" height="420" rx="16"/>
-  <text x="414" y="186" class="n">2 · EXTRACTION (CLAIRIC, ~0.4 s)</text>
-  <text x="414" y="222" class="t">Your tools become typed fields</text>
+  <rect class="hot" x="390" y="140" width="500" height="460" rx="16"/>
+  <text x="414" y="176" class="n" textLength="380" lengthAdjust="spacingAndGlyphs">2 · EXTRACTION · CLAIRIC · ~0.4 s</text>
+  <text x="414" y="212" class="t" textLength="350" lengthAdjust="spacingAndGlyphs">Your tools become typed fields</text>
   <g class="m">
-    <text x="414" y="262" fill="#a9adcf">field</text><text x="640" y="262" fill="#a9adcf">answer</text><text x="800" y="262" fill="#a9adcf">conf.</text>
-    <line x1="414" y1="274" x2="866" y2="274" stroke="#2c3566"/>
-    <text x="414" y="306" fill="#ffd166">tool</text><text x="640" y="306" fill="#7ee0b0">speaker</text><text x="800" y="306" fill="#ffffff">0.99</text>
-    <text x="414" y="340" fill="#ffffff">speaker.speaker</text><text x="640" y="340" fill="#7ee0b0">salon</text><text x="800" y="340" fill="#ffffff">0.99</text>
-    <text x="414" y="374" fill="#ffffff">speaker.action</text><text x="640" y="374" fill="#7ee0b0">volume</text><text x="800" y="374" fill="#ffffff">0.97</text>
-    <text x="414" y="408" fill="#ffffff">speaker.level</text><text x="640" y="408" fill="#7ee0b0">20</text><text x="800" y="408" fill="#ffffff">0.99</text>
-    <text x="414" y="442" fill="#5d628a">lights.room</text><text x="640" y="442" fill="#5d628a">null</text>
-    <text x="414" y="476" fill="#5d628a">routine.name</text><text x="640" y="476" fill="#5d628a">null</text>
+    <text x="414" y="254" fill="#7e888e">field</text><text x="640" y="254" fill="#7e888e">answer</text><text x="800" y="254" fill="#7e888e">conf.</text>
+    <line x1="414" y1="266" x2="866" y2="266" stroke="#3a4247"/>
+    <text x="414" y="298" fill="#a798d7">tool</text><text x="640" y="298" fill="#68b78d">speaker</text><text x="800" y="298" fill="#dfe1e4">0.99</text>
+    <text x="414" y="332" fill="#dfe1e4">speaker.speaker</text><text x="640" y="332" fill="#68b78d">salon</text><text x="800" y="332" fill="#dfe1e4">0.99</text>
+    <text x="414" y="366" fill="#dfe1e4">speaker.action</text><text x="640" y="366" fill="#68b78d">volume</text><text x="800" y="366" fill="#dfe1e4">0.97</text>
+    <text x="414" y="400" fill="#dfe1e4">speaker.level</text><text x="640" y="400" fill="#68b78d">20</text><text x="800" y="400" fill="#dfe1e4">0.99</text>
+    <text x="414" y="434" fill="#5b6468">lights.room</text><text x="640" y="434" fill="#5b6468">null</text>
+    <text x="414" y="468" fill="#5b6468">routine.name</text><text x="640" y="468" fill="#5b6468">null</text>
   </g>
-  <text x="414" y="522" class="s">enum → enum · boolean → boolean · number → number</text>
-  <text x="414" y="548" class="s">Low confidence or a missing argument: it asks, and runs nothing.</text>
+  <line x1="414" y1="496" x2="866" y2="496" stroke="#3a4247"/>
+  <text x="414" y="528" class="s">enum → enum, boolean → boolean, number → number</text>
+  <text x="414" y="556" class="s">Unsure, or an argument is missing?</text>
+  <text x="414" y="580" class="s">It asks, and runs nothing.</text>
 
-  <!-- 3 tool call -->
-  <rect class="card" x="950" y="150" width="270" height="200" rx="16"/>
-  <text x="974" y="186" class="n">3 · TOOL CALL</text>
-  <text x="974" y="222" class="t">Pi runs it</text>
-  <rect x="974" y="244" width="222" height="76" rx="10" fill="#0b1020"/>
-  <text x="988" y="276" class="m" fill="#7ee0b0">speaker(salon,</text>
-  <text x="988" y="300" class="m" fill="#7ee0b0">  volume, 20)</text>
+  <rect class="card" x="940" y="140" width="280" height="210" rx="16"/>
+  <text x="964" y="176" class="n">3 · TOOL CALL</text>
+  <text x="964" y="212" class="t">Pi runs it</text>
+  <rect class="well" x="964" y="234" width="232" height="84" rx="10"/>
+  <text x="982" y="268" class="m" fill="#69add0">speaker(salon,</text>
+  <text x="982" y="294" class="m" fill="#69add0">  volume, 20)</text>
 
-  <!-- 4 report -->
-  <rect class="card" x="950" y="390" width="270" height="180" rx="16"/>
-  <text x="974" y="426" class="n">4 · REPORT</text>
-  <text x="974" y="462" class="t">One line back</text>
-  <rect x="974" y="482" width="222" height="56" rx="10" fill="#0b1020"/>
-  <text x="992" y="517" class="m" fill="#7ee0b0">✓ speaker: ok</text>
+  <rect class="card" x="940" y="390" width="280" height="210" rx="16"/>
+  <text x="964" y="426" class="n">4 · REPORT</text>
+  <text x="964" y="462" class="t">One line back</text>
+  <rect class="well" x="964" y="484" width="232" height="56" rx="10"/>
+  <text x="982" y="518" class="m" fill="#68b78d">✓ speaker: ok</text>
+  <text x="964" y="572" class="s">No second model call.</text>
 
-  <path class="ln" d="M332 250 H384"/>
-  <path class="ln" d="M892 250 H944"/>
-  <path class="ln" d="M1085 352 V384"/>
-  <text x="954" y="612" class="s">Permissions apply. No second model call.</text>
+  <path class="ln" d="M342 276 H384"/>
+  <path class="ln" d="M892 276 H934"/>
+  <path class="ln" d="M1080 352 V384"/>
+  <text x="60" y="636" class="s">Pi's permission rules and tool_call handlers apply to every call, as with any model.</text>
 </svg>
