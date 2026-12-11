@@ -1,0 +1,16 @@
+ No tools are enabled for the intent engine. Run /intent to choose them.
+ Intent tools saved to /tmp/pi-fresh/intent.json: thermostat
+ mets le salon à 21
+ thermostat room="salon" celsius=21
+ {"ok":true,"set":{"room":"salon","celsius":21}}
+ ✓ thermostat: ok
+ bedroom to 19 degrees please
+ thermostat room="chambre" celsius=19
+ {"ok":true,"set":{"room":"chambre","celsius":19}}
+ ✓ thermostat: ok
+ monte le chauffage
+ thermostat needs: room, celsius. Please say it.
+ quelle heure est-il
+ No tool matches this request. Tools: thermostat.
+/tmp/pi-proj
+↑1.7k $0.000 0.8%/66k (auto)                                                                                               clairic

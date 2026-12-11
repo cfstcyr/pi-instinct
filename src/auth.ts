@@ -98,7 +98,7 @@ export function createAuth(): ProviderAuth {
 		oauth: {
 			name: "Wrangler",
 			loginLabel: "Use your Wrangler login",
-			signedInLabel: "Wrangler",
+			signedInLabel: "Signed in to Cloudflare through Wrangler",
 			async login(interaction): Promise<OAuthCredential> {
 				interaction.notify({ type: "progress", message: "Asking wrangler for its token…" });
 				const token = await wranglerToken(interaction.signal);
