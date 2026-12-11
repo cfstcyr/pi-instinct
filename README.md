@@ -53,10 +53,10 @@ pi install git:github.com/cfstcyr/pi-instinct
 
 ## Models
 
-| Model | Backend | Single commands (46) | Several commands (30, held out) | Decision time | Cost |
-|---|---|---|---|---|---|
-| `instinct/clairic` | Cloudflare Clairic, 27B | 46/46 | 29/30 | ~0.5–0.8 s | $0.24 / M input tokens |
-| `instinct/clairic-flash` | Cloudflare Clairic Flash, 9B | 44/46 | 25/30 | ~0.4–0.6 s | $0.10 / M input tokens |
+| Model                    | Backend                      | Single commands (46) | Several commands (30, held out) | Decision time | Cost                   |
+| ------------------------ | ---------------------------- | -------------------- | ------------------------------- | ------------- | ---------------------- |
+| `instinct/clairic`       | Cloudflare Clairic, 27B      | 46/46                | 29/30                           | ~0.5–0.8 s    | $0.24 / M input tokens |
+| `instinct/clairic-flash` | Cloudflare Clairic Flash, 9B | 44/46                | 25/30                           | ~0.4–0.6 s    | $0.10 / M input tokens |
 
 Use `instinct/clairic`. The provider is named `instinct` and not after its model, so other extraction backends
 can be added later as `instinct/<model>`.
@@ -136,14 +136,14 @@ project can have its own tools.
 { "tools": ["lights", "speaker", "routine"], "minConfidence": 0.6, "languages": "French or English" }
 ```
 
-| Setting | Environment variable | Default | Meaning |
-|---|---|---|---|
-| `tools` | `PI_INSTINCT_TOOLS` (comma list) | none | Tools the engine may call |
-| `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE` | `0.6` | Below this, it asks instead of acting |
-| `languages` | `PI_INSTINCT_LANGUAGES` | `French or English` | Named in the request; this improved accuracy in tests |
-| | `PI_INSTINCT_DRY_RUN=1` | off | Print the planned calls instead of running them |
-| | `PI_INSTINCT_TIMEOUT_MS` | `10000` | Per-request timeout; a request that times out is sent once more |
-| | `PI_INSTINCT_DEBUG=1` | off | Add the model's raw answers to the reply |
+| Setting         | Environment variable             | Default             | Meaning                                                         |
+| --------------- | -------------------------------- | ------------------- | --------------------------------------------------------------- |
+| `tools`         | `PI_INSTINCT_TOOLS` (comma list) | none                | Tools the engine may call                                       |
+| `minConfidence` | `PI_INSTINCT_MIN_CONFIDENCE`     | `0.6`               | Below this, it asks instead of acting                           |
+| `languages`     | `PI_INSTINCT_LANGUAGES`          | `French or English` | Named in the request; this improved accuracy in tests           |
+|                 | `PI_INSTINCT_DRY_RUN=1`          | off                 | Print the planned calls instead of running them                 |
+|                 | `PI_INSTINCT_TIMEOUT_MS`         | `10000`             | Per-request timeout; a request that times out is sent once more |
+|                 | `PI_INSTINCT_DEBUG=1`            | off                 | Add the model's raw answers to the reply                        |
 
 ## Limits
 

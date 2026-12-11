@@ -1,127 +1,127 @@
 [
-{
-"prev": "lights(room=salon, on=false)",
-"q": "et la chambre aussi",
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": false
-}
-]
-]
-},
-{
-"prev": "speaker(speaker=salon, action=up)",
-"q": "encore plus fort",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "up"
-}
-]
-]
-},
-{
-"prev": "speaker(speaker=cuisine, action=volume, level=20)",
-"q": "non, 30",
-"calls": [
-[
-"speaker",
-{
-"speaker": "cuisine",
-"action": "volume",
-"level": 30
-}
-]
-]
-},
-{
-"prev": "lights(room=chambre, on=true)",
-"q": "rallume-la à 20%",
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": true,
-"brightness": 20
-}
-]
-]
-},
-{
-"prev": "lights(room=salon, on=false)",
-"q": "same for the kitchen",
-"calls": [
-[
-"lights",
-{
-"room": "cuisine",
-"on": false
-}
-]
-]
-},
-{
-"prev": "speaker(speaker=chambre, action=pause)",
-"q": "remets-la",
-"calls": [
-[
-"speaker",
-{
-"speaker": "chambre",
-"action": "resume"
-}
-]
-]
-},
-{
-"prev": "lights(room=salon, on=false)",
-"q": "quelle heure est-il",
-"calls": []
-},
-{
-"prev": "speaker(speaker=salon, action=next)",
-"q": "éteins la cuisine",
-"calls": [
-[
-"lights",
-{
-"room": "cuisine",
-"on": false
-}
-]
-]
-},
-{
-"prev": "lights(room=cuisine, on=true)",
-"q": "pause la musique au salon",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "pause"
-}
-]
-]
-},
-{
-"prev": "speaker(speaker=tv-salon, action=volume, level=20)",
-"q": "et le salon à 10",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "volume",
-"level": 10
-}
-]
-]
-}
+	{
+		"prev": "lights(room=salon, on=false)",
+		"q": "et la chambre aussi",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"prev": "speaker(speaker=salon, action=up)",
+		"q": "encore plus fort",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "up"
+				}
+			]
+		]
+	},
+	{
+		"prev": "speaker(speaker=cuisine, action=volume, level=20)",
+		"q": "non, 30",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "cuisine",
+					"action": "volume",
+					"level": 30
+				}
+			]
+		]
+	},
+	{
+		"prev": "lights(room=chambre, on=true)",
+		"q": "rallume-la à 20%",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": true,
+					"brightness": 20
+				}
+			]
+		]
+	},
+	{
+		"prev": "lights(room=salon, on=false)",
+		"q": "same for the kitchen",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"prev": "speaker(speaker=chambre, action=pause)",
+		"q": "remets-la",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "chambre",
+					"action": "resume"
+				}
+			]
+		]
+	},
+	{
+		"prev": "lights(room=salon, on=false)",
+		"q": "quelle heure est-il",
+		"calls": []
+	},
+	{
+		"prev": "speaker(speaker=salon, action=next)",
+		"q": "éteins la cuisine",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"prev": "lights(room=cuisine, on=true)",
+		"q": "pause la musique au salon",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "pause"
+				}
+			]
+		]
+	},
+	{
+		"prev": "speaker(speaker=tv-salon, action=volume, level=20)",
+		"q": "et le salon à 10",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "volume",
+					"level": 10
+				}
+			]
+		]
+	}
 ]

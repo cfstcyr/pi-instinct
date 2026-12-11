@@ -1,237 +1,237 @@
 [
-{
-"q": "si la lumière de la chambre est allumée, éteins-la",
-"world": {
-"chambre": {
-"lights": "on",
-"speaker": "idle"
-}
-},
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": false
-}
-]
-]
-},
-{
-"q": "si la lumière de la chambre est allumée, éteins-la",
-"world": {
-"chambre": {
-"lights": "off",
-"speaker": "idle"
-}
-},
-"calls": []
-},
-{
-"q": "pause whatever is playing",
-"world": {
-"salon": {
-"lights": "off",
-"speaker": "idle"
-},
-"chambre": {
-"lights": "on",
-"speaker": "playing"
-},
-"cuisine": {
-"lights": "on",
-"speaker": "idle"
-}
-},
-"calls": [
-[
-"speaker",
-{
-"speaker": "chambre",
-"action": "pause"
-}
-]
-]
-},
-{
-"q": "éteins les pièces où la lumière est allumée",
-"world": {
-"salon": {
-"lights": "on",
-"speaker": "idle"
-},
-"chambre": {
-"lights": "off",
-"speaker": "idle"
-},
-"cuisine": {
-"lights": "on",
-"speaker": "idle"
-}
-},
-"calls": [
-[
-"lights",
-{
-"room": "salon",
-"on": false
-}
-],
-[
-"lights",
-{
-"room": "cuisine",
-"on": false
-}
-]
-]
-},
-{
-"q": "si de la musique joue au salon, baisse le son",
-"world": {
-"salon": {
-"lights": "off",
-"speaker": "playing",
-"volume": 30
-}
-},
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "down"
-}
-]
-]
-},
-{
-"q": "si de la musique joue au salon, baisse le son",
-"world": {
-"salon": {
-"lights": "off",
-"speaker": "idle",
-"volume": 30
-}
-},
-"calls": []
-},
-{
-"q": "est-ce que la cuisine est allumée ?",
-"world": {
-"cuisine": {
-"lights": "on",
-"speaker": "idle"
-}
-},
-"calls": []
-},
-{
-"q": "if the kitchen is dark, turn it on",
-"world": {
-"cuisine": {
-"lights": "off",
-"speaker": "idle"
-}
-},
-"calls": [
-[
-"lights",
-{
-"room": "cuisine",
-"on": true
-}
-]
-]
-},
-{
-"q": "if the kitchen is dark, turn it on",
-"world": {
-"cuisine": {
-"lights": "on",
-"speaker": "idle"
-}
-},
-"calls": []
-},
-{
-"q": "monte le son là où ça joue",
-"world": {
-"salon": {
-"lights": "off",
-"speaker": "idle"
-},
-"chambre": {
-"lights": "off",
-"speaker": "idle"
-},
-"cuisine": {
-"lights": "on",
-"speaker": "playing"
-}
-},
-"calls": [
-[
-"speaker",
-{
-"speaker": "cuisine",
-"action": "up"
-}
-]
-]
-},
-{
-"q": "éteins la chambre",
-"world": {
-"chambre": {
-"lights": "on",
-"speaker": "idle"
-}
-},
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": false
-}
-]
-]
-},
-{
-"q": "baisse le son du salon à 20",
-"world": {
-"salon": {
-"lights": "on",
-"speaker": "playing"
-}
-},
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "volume",
-"level": 20
-}
-]
-]
-},
-{
-"q": "mets la musique pour dormir",
-"world": {},
-"calls": [
-[
-"routine",
-{
-"name": "sleep"
-}
-]
-]
-},
-{
-"q": "quelle heure est-il ?",
-"world": {},
-"calls": []
-}
+	{
+		"q": "si la lumière de la chambre est allumée, éteins-la",
+		"world": {
+			"chambre": {
+				"lights": "on",
+				"speaker": "idle"
+			}
+		},
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "si la lumière de la chambre est allumée, éteins-la",
+		"world": {
+			"chambre": {
+				"lights": "off",
+				"speaker": "idle"
+			}
+		},
+		"calls": []
+	},
+	{
+		"q": "pause whatever is playing",
+		"world": {
+			"salon": {
+				"lights": "off",
+				"speaker": "idle"
+			},
+			"chambre": {
+				"lights": "on",
+				"speaker": "playing"
+			},
+			"cuisine": {
+				"lights": "on",
+				"speaker": "idle"
+			}
+		},
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "chambre",
+					"action": "pause"
+				}
+			]
+		]
+	},
+	{
+		"q": "éteins les pièces où la lumière est allumée",
+		"world": {
+			"salon": {
+				"lights": "on",
+				"speaker": "idle"
+			},
+			"chambre": {
+				"lights": "off",
+				"speaker": "idle"
+			},
+			"cuisine": {
+				"lights": "on",
+				"speaker": "idle"
+			}
+		},
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "salon",
+					"on": false
+				}
+			],
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "si de la musique joue au salon, baisse le son",
+		"world": {
+			"salon": {
+				"lights": "off",
+				"speaker": "playing",
+				"volume": 30
+			}
+		},
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "down"
+				}
+			]
+		]
+	},
+	{
+		"q": "si de la musique joue au salon, baisse le son",
+		"world": {
+			"salon": {
+				"lights": "off",
+				"speaker": "idle",
+				"volume": 30
+			}
+		},
+		"calls": []
+	},
+	{
+		"q": "est-ce que la cuisine est allumée ?",
+		"world": {
+			"cuisine": {
+				"lights": "on",
+				"speaker": "idle"
+			}
+		},
+		"calls": []
+	},
+	{
+		"q": "if the kitchen is dark, turn it on",
+		"world": {
+			"cuisine": {
+				"lights": "off",
+				"speaker": "idle"
+			}
+		},
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": true
+				}
+			]
+		]
+	},
+	{
+		"q": "if the kitchen is dark, turn it on",
+		"world": {
+			"cuisine": {
+				"lights": "on",
+				"speaker": "idle"
+			}
+		},
+		"calls": []
+	},
+	{
+		"q": "monte le son là où ça joue",
+		"world": {
+			"salon": {
+				"lights": "off",
+				"speaker": "idle"
+			},
+			"chambre": {
+				"lights": "off",
+				"speaker": "idle"
+			},
+			"cuisine": {
+				"lights": "on",
+				"speaker": "playing"
+			}
+		},
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "cuisine",
+					"action": "up"
+				}
+			]
+		]
+	},
+	{
+		"q": "éteins la chambre",
+		"world": {
+			"chambre": {
+				"lights": "on",
+				"speaker": "idle"
+			}
+		},
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "baisse le son du salon à 20",
+		"world": {
+			"salon": {
+				"lights": "on",
+				"speaker": "playing"
+			}
+		},
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "volume",
+					"level": 20
+				}
+			]
+		]
+	},
+	{
+		"q": "mets la musique pour dormir",
+		"world": {},
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "sleep"
+				}
+			]
+		]
+	},
+	{
+		"q": "quelle heure est-il ?",
+		"world": {},
+		"calls": []
+	}
 ]

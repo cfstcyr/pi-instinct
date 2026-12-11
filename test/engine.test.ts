@@ -1,12 +1,28 @@
 // Engine: schema mapping, decisions and reports. Run: npm test
-import { test } from "node:test";
+
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { buildFields, decide, mappable, summarize } from "../src/engine.ts";
 
 const tools: any[] = [
-	{ name: "lights", description: "L", parameters: { type: "object", required: ["room", "on"], properties: {
-		room: { anyOf: [{ const: "salon" }, { const: "chambre" }] }, on: { type: "boolean" }, brightness: { type: "integer", minimum: 1, maximum: 100 } } } },
-	{ name: "speaker", description: "S", parameters: { type: "object", required: ["speaker"], properties: { speaker: { type: "string", enum: ["salon"] } } } },
+	{
+		name: "lights",
+		description: "L",
+		parameters: {
+			type: "object",
+			required: ["room", "on"],
+			properties: {
+				room: { anyOf: [{ const: "salon" }, { const: "chambre" }] },
+				on: { type: "boolean" },
+				brightness: { type: "integer", minimum: 1, maximum: 100 },
+			},
+		},
+	},
+	{
+		name: "speaker",
+		description: "S",
+		parameters: { type: "object", required: ["speaker"], properties: { speaker: { type: "string", enum: ["salon"] } } },
+	},
 	{ name: "weird", description: "W", parameters: { type: "object", required: ["blob"], properties: { blob: { type: "array" } } } },
 ];
 
@@ -14,13 +30,19 @@ test("maps enum, boolean and bounded integer to Clairic fields", () => {
 	const { fields } = buildFields(tools);
 	assert.deepEqual(fields["lights.room"].enum, ["salon", "chambre"]);
 	assert.equal(fields["lights.on"].type, "boolean");
-	assert.deepEqual([fields["lights.brightness"].integer, fields["lights.brightness"].minimum, fields["lights.brightness"].maximum], [true, 1, 100]);
+	assert.deepEqual(
+		[fields["lights.brightness"].integer, fields["lights.brightness"].minimum, fields["lights.brightness"].maximum],
+		[true, 1, 100],
+	);
 	assert.equal(fields["speaker.speaker"].type, "enum");
 });
 
 test("drops a tool whose required argument has no mapping, keeps none", () => {
 	const { fields, usable } = buildFields(tools);
-	assert.deepEqual(usable.map((t) => t.name), ["lights", "speaker"]);
+	assert.deepEqual(
+		usable.map((t) => t.name),
+		["lights", "speaker"],
+	);
 	assert.deepEqual(fields.tool.enum, ["lights", "speaker", "none"]);
 	assert.equal(fields.tool.nullable, false);
 	assert.ok(!Object.keys(fields).some((k) => k.startsWith("weird")));
@@ -30,7 +52,11 @@ const { args } = buildFields(tools);
 const a = (v: any, confidence = 0.99) => ({ value: v, confidence });
 
 test("calls the tool with only its own non-null arguments", () => {
-	const d: any = decide({ tool: a("lights"), "lights.room": a("salon"), "lights.on": a(false), "lights.brightness": a(null), "speaker.speaker": a("salon") }, args, 0.6);
+	const d: any = decide(
+		{ tool: a("lights"), "lights.room": a("salon"), "lights.on": a(false), "lights.brightness": a(null), "speaker.speaker": a("salon") },
+		args,
+		0.6,
+	);
 	assert.deepEqual(d, { kind: "call", name: "lights", args: { room: "salon", on: false }, confidence: 0.99 });
 });
 
@@ -42,8 +68,14 @@ test("keeps false and 0 values", () => {
 test("none, low confidence, and missing required args never call", () => {
 	assert.equal(decide({ tool: a("none") }, args, 0.6).kind, "none");
 	assert.equal(decide({ tool: a("lights", 0.4), "lights.room": a("salon"), "lights.on": a(true) }, args, 0.6).kind, "unsure");
-	assert.deepEqual(decide({ tool: a("lights"), "lights.room": a(null), "lights.on": a(true) }, args, 0.6), { kind: "missing", name: "lights", missing: ["room"] });
-	assert.deepEqual((decide({ tool: a("lights"), "lights.room": a("salon", 0.3), "lights.on": a(true) }, args, 0.6) as any).missing, ["room"]);
+	assert.deepEqual(decide({ tool: a("lights"), "lights.room": a(null), "lights.on": a(true) }, args, 0.6), {
+		kind: "missing",
+		name: "lights",
+		missing: ["room"],
+	});
+	assert.deepEqual((decide({ tool: a("lights"), "lights.room": a("salon", 0.3), "lights.on": a(true) }, args, 0.6) as any).missing, [
+		"room",
+	]);
 });
 
 test("mappable is false only when a required argument has no field type", () => {
@@ -53,10 +85,25 @@ test("mappable is false only when a required argument has no field type", () => 
 });
 
 test("summarize marks failures from isError, ok:false and per-item status", () => {
-	const r = (toolName: string, body: unknown, isError = false) => ({ toolName, isError, content: [{ type: "text", text: typeof body === "string" ? body : JSON.stringify(body) }] });
+	const r = (toolName: string, body: unknown, isError = false) => ({
+		toolName,
+		isError,
+		content: [{ type: "text", text: typeof body === "string" ? body : JSON.stringify(body) }],
+	});
 	assert.equal(summarize([r("speaker", { ok: true, volume: 20 })]), "✓ speaker: ok");
 	assert.equal(summarize([r("speaker", { ok: false, error: "boom" })]), "✗ speaker: failed (boom)");
-	assert.equal(summarize([r("lights", { ok: false, report: [{ name: "Lamp", status: "unconfirmed" }, { name: "B", status: "confirmed" }] })]), "✗ lights: failed, Lamp: unconfirmed");
+	assert.equal(
+		summarize([
+			r("lights", {
+				ok: false,
+				report: [
+					{ name: "Lamp", status: "unconfirmed" },
+					{ name: "B", status: "confirmed" },
+				],
+			}),
+		]),
+		"✗ lights: failed, Lamp: unconfirmed",
+	);
 	assert.equal(summarize([r("x", "plain text", true)]), "✗ x: plain text");
 });
 
@@ -64,7 +111,11 @@ import { complete, dedupe, isConditional, isOrdered, missingArgs, partState, ref
 
 test("splitParts cuts on joiners and keeps one part for a single command", () => {
 	assert.deepEqual(splitParts("éteins le salon et mets la musique pour dormir."), ["éteins le salon", "mets la musique pour dormir"]);
-	assert.deepEqual(splitParts("lights off in the kitchen then skip the song, thanks"), ["lights off in the kitchen", "skip the song", "thanks"]);
+	assert.deepEqual(splitParts("lights off in the kitchen then skip the song, thanks"), [
+		"lights off in the kitchen",
+		"skip the song",
+		"thanks",
+	]);
 	assert.deepEqual(splitParts("éteins la chambre"), ["éteins la chambre"]);
 	assert.equal(isOrdered("allume la cuisine, puis éteins le salon"), true);
 	assert.equal(isOrdered("allume la cuisine et le salon"), false);
@@ -74,7 +125,11 @@ test("partState gives the full request around a part, and the previous call for 
 	const s = partState({ message: "allume la chambre et le salon", part: "le salon", languages: "French or English" });
 	assert.match(s, /Full request from the user \(French or English\): allume la chambre et le salon\nPart to handle now: "le salon"/);
 	assert.equal(partState({ message: "éteins tout", languages: "English" }), "Request from the user (English): éteins tout");
-	const f = partState({ message: "et la cuisine aussi", languages: "French", previous: [{ name: "lights", args: { room: "salon", on: false } }] });
+	const f = partState({
+		message: "et la cuisine aussi",
+		languages: "French",
+		previous: [{ name: "lights", args: { room: "salon", on: false } }],
+	});
 	assert.match(f, /^Previous command, already done: lights\(room=salon, on=false\)\nNew request/);
 });
 

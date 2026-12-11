@@ -33,7 +33,9 @@ function readJson(file: string): Record<string, any> {
 
 export function loadConfig(cwd: string): InstinctConfig {
 	const merged = { ...readJson(globalFile()), ...readJson(projectFile(cwd)) };
-	const envTools = process.env.PI_INSTINCT_TOOLS?.split(",").map((s) => s.trim()).filter(Boolean);
+	const envTools = process.env.PI_INSTINCT_TOOLS?.split(",")
+		.map((s) => s.trim())
+		.filter(Boolean);
 	const min = Number(process.env.PI_INSTINCT_MIN_CONFIDENCE ?? merged.minConfidence ?? 0.6);
 	return {
 		tools: envTools ?? (Array.isArray(merged.tools) ? merged.tools.map(String) : []),

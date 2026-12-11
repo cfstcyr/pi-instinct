@@ -33,7 +33,6 @@ import {
 	decide,
 	dedupe,
 	followState,
-	resultText,
 	formatCall,
 	isConditional,
 	isOrdered,
@@ -42,6 +41,7 @@ import {
 	missingArgs,
 	partState,
 	refillFields,
+	resultText,
 	splitParts,
 	summarize,
 	textOf,
@@ -55,7 +55,12 @@ const RISKY = new Set(["bash", "write", "edit"]);
 /** Extraction backends. Add a model here to offer it as `instinct/<id>`. */
 const BACKENDS: Record<string, { name: string; path: string; selector: string; costPerMTok: number }> = {
 	clairic: { name: "Clairic (Cloudflare, 27B)", path: "@cf/cloudflare/clairic", selector: "clairic", costPerMTok: 0.24 },
-	"clairic-flash": { name: "Clairic Flash (Cloudflare, 9B)", path: "@cf/cloudflare/clairic-flash", selector: "clairic-flash", costPerMTok: 0.1 },
+	"clairic-flash": {
+		name: "Clairic Flash (Cloudflare, 9B)",
+		path: "@cf/cloudflare/clairic-flash",
+		selector: "clairic-flash",
+		costPerMTok: 0.1,
+	},
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -89,7 +94,8 @@ function readPlan(turn: Json[]): Plan | undefined {
 function attempts(turn: Json[]) {
 	const out: { call: Call; id: string; result?: Json }[] = [];
 	for (const m of turn) {
-		if (m.role === "assistant") for (const c of m.content ?? []) if (c.type === "toolCall") out.push({ call: { name: c.name, args: c.arguments }, id: c.id });
+		if (m.role === "assistant")
+			for (const c of m.content ?? []) if (c.type === "toolCall") out.push({ call: { name: c.name, args: c.arguments }, id: c.id });
 		if (m.role === "toolResult") {
 			const a = out.find((x) => x.id === m.toolCallId);
 			if (a) a.result = m;
@@ -104,7 +110,9 @@ function previousCalls(messages: Json[]): Call[] {
 	const lastUser = tail.findLastIndex((m) => m.role === "user");
 	const before = tail.slice(0, lastUser);
 	const prevUser = before.findLastIndex((m) => m.role === "user");
-	return attempts(before.slice(prevUser + 1)).filter((a) => a.result && !failed(a.result)).map((a) => a.call);
+	return attempts(before.slice(prevUser + 1))
+		.filter((a) => a.result && !failed(a.result))
+		.map((a) => a.call);
 }
 
 function failed(result: Json): boolean {
@@ -133,12 +141,16 @@ async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOpti
 	let payload = body;
 	const replaced = await options.onPayload?.(payload, model);
 	if (replaced !== undefined) payload = replaced;
-	if (process.env.PI_INSTINCT_DUMP) (await import("node:fs")).appendFileSync(process.env.PI_INSTINCT_DUMP, JSON.stringify(payload) + "\n");
+	if (process.env.PI_INSTINCT_DUMP) (await import("node:fs")).appendFileSync(process.env.PI_INSTINCT_DUMP, `${JSON.stringify(payload)}\n`);
 	// Workers AI sometimes leaves a request hanging. Give each attempt 10 s, then try once more.
 	const post = (timeoutMs: number) =>
 		fetch(`${model.baseUrl}/${backend.path}`, {
 			method: "POST",
-			headers: { ...(options.headers as Record<string, string>), authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
+			headers: {
+				...(options.headers as Record<string, string>),
+				authorization: `Bearer ${options.apiKey}`,
+				"content-type": "application/json",
+			},
 			body: JSON.stringify(payload),
 			signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
 		});
@@ -163,10 +175,22 @@ async function extract(model: Model<Api>, body: Json, options?: SimpleStreamOpti
 // Planning: message -> calls
 // ---------------------------------------------------------------------------------------------
 
-type Engine = { readOnly: Set<string>; model: Model<Api>; options?: SimpleStreamOptions; config: ReturnType<typeof loadConfig>; fields: Record<string, Json>; args: Record<string, ArgMap[]>; usage: { input: number } };
+type Engine = {
+	readOnly: Set<string>;
+	model: Model<Api>;
+	options?: SimpleStreamOptions;
+	config: ReturnType<typeof loadConfig>;
+	fields: Record<string, Json>;
+	args: Record<string, ArgMap[]>;
+	usage: { input: number };
+};
 
 async function ask(e: Engine, state: string, fields: Record<string, Json>): Promise<Json> {
-	const r = await extract(e.model, { model: BACKENDS[e.model.id].selector, state, fields, reference_date: new Date().toISOString().slice(0, 10) }, e.options);
+	const r = await extract(
+		e.model,
+		{ model: BACKENDS[e.model.id].selector, state, fields, reference_date: new Date().toISOString().slice(0, 10) },
+		e.options,
+	);
 	e.usage.input += r.usage?.input_tokens ?? 0;
 	return r.answers ?? {};
 }
@@ -175,7 +199,12 @@ async function ask(e: Engine, state: string, fields: Record<string, Json>): Prom
 /** The first enum argument usually names the target (room, speaker); it is what a follow-up changes. */
 const firstEnum = (args: ArgMap[]) => args.find((m) => m.kind === "enum")?.arg;
 
-async function planPart(e: Engine, state: string, part: string, previous: Call[] = []): Promise<{ call?: Call; note?: string; answers?: Json }> {
+async function planPart(
+	e: Engine,
+	state: string,
+	part: string,
+	previous: Call[] = [],
+): Promise<{ call?: Call; note?: string; answers?: Json }> {
 	const answers = await ask(e, state, e.fields);
 	const d = decide(answers, e.args, e.config.minConfidence);
 	if (d.kind === "none") return { answers };
@@ -191,7 +220,11 @@ async function planPart(e: Engine, state: string, part: string, previous: Call[]
 	// tool with the same choices, unless the new part states its own. Names and choices are
 	// never carried over.
 	if (!/\d/.test(part)) {
-		const same = (c: Call) => c.name === call.name && e.args[call.name].every((m) => m.kind !== "enum" || m.arg === firstEnum(e.args[call.name]) || !(m.arg in call.args) || c.args[m.arg] === call.args[m.arg]);
+		const same = (c: Call) =>
+			c.name === call.name &&
+			e.args[call.name].every(
+				(m) => m.kind !== "enum" || m.arg === firstEnum(e.args[call.name]) || !(m.arg in call.args) || c.args[m.arg] === call.args[m.arg],
+			);
 		const source = [...previous].reverse().find(same);
 		for (const m of e.args[call.name].filter((x) => x.kind === "number")) {
 			if (source && !(m.arg in call.args) && m.arg in source.args) call.args[m.arg] = source.args[m.arg];
@@ -225,15 +258,34 @@ async function planMessage(e: Engine, message: string, previous: Call[]) {
 	const reads = [...e.readOnly].filter((n) => e.args[n]);
 	if (isConditional(message) && reads.length) {
 		const fields = Object.fromEntries(Object.entries(e.fields).filter(([k]) => k === "tool" || reads.some((n) => k.startsWith(`${n}.`))));
-		fields.tool = { ...fields.tool, enum: [...reads, NONE_TOOL], instructions: `First look up what the request depends on. ${String(e.fields.tool.instructions).split("\n").filter((l) => !l.startsWith("- ") || reads.some((n) => l.startsWith(`- ${n}:`)) || l.startsWith(`- ${NONE_TOOL}:`)).join("\n")}` };
-		const r = await planPart({ ...e, fields, args: Object.fromEntries(reads.map((n) => [n, e.args[n]])), config: { ...e.config, minConfidence: Math.min(0.35, e.config.minConfidence) } }, partState({ message, languages: e.config.languages, previous }), message, previous);
+		fields.tool = {
+			...fields.tool,
+			enum: [...reads, NONE_TOOL],
+			instructions: `First look up what the request depends on. ${String(e.fields.tool.instructions)
+				.split("\n")
+				.filter((l) => !l.startsWith("- ") || reads.some((n) => l.startsWith(`- ${n}:`)) || l.startsWith(`- ${NONE_TOOL}:`))
+				.join("\n")}`,
+		};
+		const r = await planPart(
+			{
+				...e,
+				fields,
+				args: Object.fromEntries(reads.map((n) => [n, e.args[n]])),
+				config: { ...e.config, minConfidence: Math.min(0.35, e.config.minConfidence) },
+			},
+			partState({ message, languages: e.config.languages, previous }),
+			message,
+			previous,
+		);
 		if (r.call && !r.call.args.room && e.args[r.call.name].some((m) => m.arg === "room")) r.call.args.room = "all";
 		if (r.call) return { calls: [r.call], notes: [], ordered: false, answers: [r.answers] };
 	}
 	const parts = splitParts(message);
 	const single = parts.length === 1;
 	const results = await Promise.all(
-		parts.map((part) => planPart(e, partState({ message, part: single ? undefined : part, languages: e.config.languages, previous }), part, previous)),
+		parts.map((part) =>
+			planPart(e, partState({ message, part: single ? undefined : part, languages: e.config.languages, previous }), part, previous),
+		),
 	);
 	return {
 		calls: dedupe(results.map((r) => r.call)),
@@ -255,7 +307,12 @@ async function planNext(e: Engine, message: string, done: { call: Call; result: 
 	const t = answers.tool;
 	const isRead = e.readOnly.has(t?.value);
 	// A read is cheap and safe, so it needs less confidence than an action.
-	if (!t?.value || t.value === NONE_TOOL || (t.confidence ?? 0) < (isRead ? Math.min(0.35, e.config.minConfidence) : e.config.minConfidence)) return [];
+	if (
+		!t?.value ||
+		t.value === NONE_TOOL ||
+		(t.confidence ?? 0) < (isRead ? Math.min(0.35, e.config.minConfidence) : e.config.minConfidence)
+	)
+		return [];
 	const name: string = t.value;
 	const call: Call = { name, args: {} };
 	for (const m of e.args[name] ?? []) {
@@ -274,20 +331,40 @@ async function planNext(e: Engine, message: string, done: { call: Call; result: 
 	const target = e.args[name]?.find((m) => m.kind === "enum");
 	// After a read of several places, decide the targets one by one, among the places the read
 	// returned. When only one place was read, or the request names one, the main answer stands.
-	const readText = done.filter((d) => e.readOnly.has(d.call.name)).map((d) => resultText(d.result, 4000)).join(" ");
-	const readPlaces = target ? (e.fields[target.field].enum as string[]).filter((v) => v !== "all" && new RegExp(`"${v}"\\s*:`).test(readText)) : [];
+	const readText = done
+		.filter((d) => e.readOnly.has(d.call.name))
+		.map((d) => resultText(d.result, 4000))
+		.join(" ");
+	const readPlaces = target
+		? (e.fields[target.field].enum as string[]).filter((v) => v !== "all" && new RegExp(`"${v}"\\s*:`).test(readText))
+		: [];
 	if (!isRead && target && readPlaces.length > 1) {
 		// One yes/no field per place: Clairic answers these reliably, where a list often stops at one.
-		const others = Object.entries(call.args).filter(([k]) => k !== target.arg).map(([k, v]) => `${k}=${v}`).join(", ");
-		const yes = await ask(e, state, Object.fromEntries(readPlaces.map((v, i) => [`target_${i}`, {
-			type: "boolean",
-			nullable: false,
-			instructions: `Going by the results above, is ${v} one of the places the user's request ("${message}") is about? Answer true or false.`,
-		}])));
-		const chosen = readPlaces.filter((_, i) => yes[`target_${i}`]?.value === true && (yes[`target_${i}`]?.confidence ?? 1) >= e.config.minConfidence);
+		const _others = Object.entries(call.args)
+			.filter(([k]) => k !== target.arg)
+			.map(([k, v]) => `${k}=${v}`)
+			.join(", ");
+		const yes = await ask(
+			e,
+			state,
+			Object.fromEntries(
+				readPlaces.map((v, i) => [
+					`target_${i}`,
+					{
+						type: "boolean",
+						nullable: false,
+						instructions: `Going by the results above, is ${v} one of the places the user's request ("${message}") is about? Answer true or false.`,
+					},
+				]),
+			),
+		);
+		const chosen = readPlaces.filter(
+			(_, i) => yes[`target_${i}`]?.value === true && (yes[`target_${i}`]?.confidence ?? 1) >= e.config.minConfidence,
+		);
 		calls = chosen.map((v) => ({ name, args: { ...call.args, [target.arg]: v } }));
 	}
-	if (isRead && target && !(target.arg in call.args) && (e.fields[target.field].enum as string[]).includes("all")) call.args[target.arg] = "all";
+	if (isRead && target && !(target.arg in call.args) && (e.fields[target.field].enum as string[]).includes("all"))
+		call.args[target.arg] = "all";
 	const key = (c: Call) => JSON.stringify([c.name, Object.entries(c.args).sort()]);
 	const seen = new Set(done.map((d) => key(d.call)));
 	return calls.filter((c) => complete(c, e.args[c.name]) && !seen.has(key(c)));
@@ -312,7 +389,14 @@ function createStream(getCwd: () => string, readOnlyTools: () => Set<string>) {
 			api: model.api,
 			provider: model.provider,
 			model: model.id,
-			usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+			usage: {
+				input: 0,
+				output: 0,
+				cacheRead: 0,
+				cacheWrite: 0,
+				totalTokens: 0,
+				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+			},
 			stopReason: "pending",
 			timestamp: Date.now(),
 		};
@@ -364,7 +448,9 @@ function createStream(getCwd: () => string, readOnlyTools: () => Set<string>) {
 					const lastAssistant = turn.findLast((m) => m.role === "assistant");
 					const lastIds = new Set((lastAssistant?.content ?? []).filter((c: Json) => c.type === "toolCall").map((c: Json) => c.id));
 					const lastBatch = all.filter((a) => lastIds.has(a.id));
-					const retry = lastBatch.filter((a) => a.result && retryable(a.result) && (latest.get(formatCall(a.call))?.length ?? 0) < MAX_ATTEMPTS).map((a) => a.call);
+					const retry = lastBatch
+						.filter((a) => a.result && retryable(a.result) && (latest.get(formatCall(a.call))?.length ?? 0) < MAX_ATTEMPTS)
+						.map((a) => a.call);
 					if (retry.length) {
 						text(`Retrying: ${retry.map(formatCall).join(", ")}`);
 						emitCalls(retry, `${tag}r`);
@@ -383,7 +469,10 @@ function createStream(getCwd: () => string, readOnlyTools: () => Set<string>) {
 						const { fields, args } = buildFields(getCurrentTools(messages as Json).filter((t) => config.tools.includes(t.name)));
 						const engine: Engine = { readOnly: readOnlyTools(), model, options, config, fields, args, usage: { input: 0 } };
 						const message = textOf(messages.filter((m) => m.role === "user").at(-1)?.content);
-						const done = [...latest.values()].map((tries) => tries.at(-1)!).filter((a) => a.result).map((a) => ({ call: a.call, result: a.result }));
+						const done = [...latest.values()]
+							.map((tries) => tries.at(-1)!)
+							.filter((a) => a.result)
+							.map((a) => ({ call: a.call, result: a.result }));
 						const next = await planNext(engine, message, done);
 						if (next.length) {
 							savePlan(plan);
@@ -397,10 +486,12 @@ function createStream(getCwd: () => string, readOnlyTools: () => Set<string>) {
 						const last = tries.at(-1)!;
 						let line = summarize([last.result ?? { toolName: last.call.name, content: "no result", isError: true }]);
 						// A read answers a question: show what it read, not just "ok".
-						if (readOnlyTools().has(last.call.name) && last.result && !failed(last.result)) line = `${last.call.name}: ${resultText(last.result, 600)}`;
+						if (readOnlyTools().has(last.call.name) && last.result && !failed(last.result))
+							line = `${last.call.name}: ${resultText(last.result, 600)}`;
 						return tries.length > 1 ? `${line} (after ${tries.length} tries)` : line;
 					});
-					if (plan.ordered && stillFailed && plan.pending.length) lines.push(...plan.pending.map((c) => `– ${formatCall(c)}: skipped, an earlier step failed`));
+					if (plan.ordered && stillFailed && plan.pending.length)
+						lines.push(...plan.pending.map((c) => `– ${formatCall(c)}: skipped, an earlier step failed`));
 					lines.push(...plan.skipped.map((n) => `⚠ ${n}`));
 					text(lines.join("\n"));
 					return finish("stop", output.usage.input);
@@ -413,23 +504,31 @@ function createStream(getCwd: () => string, readOnlyTools: () => Set<string>) {
 				const tools = getCurrentTools(messages as Json).filter((t) => config.tools.includes(t.name));
 				const { fields, args, usable } = buildFields(tools);
 				if (usable.length === 0) {
-					text(`None of the enabled tools (${config.tools.join(", ")}) is active with arguments the engine can fill. Run /instinct to check them.`);
+					text(
+						`None of the enabled tools (${config.tools.join(", ")}) is active with arguments the engine can fill. Run /instinct to check them.`,
+					);
 					return finish("stop");
 				}
 
 				const message = textOf(messages.filter((m) => m.role === "user").at(-1)?.content);
 				const engine: Engine = { readOnly: readOnlyTools(), model, options, config, fields, args, usage: { input: 0 } };
 				// PI_INSTINCT_PREVIOUS (JSON list of {name,args}) stands in for the previous turn in evals.
-				const previous = process.env.PI_INSTINCT_PREVIOUS ? (JSON.parse(process.env.PI_INSTINCT_PREVIOUS) as Call[]) : previousCalls(messages);
+				const previous = process.env.PI_INSTINCT_PREVIOUS
+					? (JSON.parse(process.env.PI_INSTINCT_PREVIOUS) as Call[])
+					: previousCalls(messages);
 				const plan = await planMessage(engine, message, previous);
 				const debug = config.debug ? `\n\n${JSON.stringify(plan.answers)}` : "";
 
 				if (plan.calls.length === 0) {
-					text((plan.notes.length ? `${plan.notes.join("\n")}. Please say it.` : `No tool matches this request. Tools: ${usable.map((t) => t.name).join(", ")}.`) + debug);
+					text(
+						(plan.notes.length
+							? `${plan.notes.join("\n")}. Please say it.`
+							: `No tool matches this request. Tools: ${usable.map((t) => t.name).join(", ")}.`) + debug,
+					);
 					return finish("stop", engine.usage.input);
 				}
 				if (config.dryRun) {
-					text(`DRY RUN ${JSON.stringify({ calls: plan.calls, ordered: plan.ordered, notes: plan.notes })}` + debug);
+					text(`DRY RUN ${JSON.stringify({ calls: plan.calls, ordered: plan.ordered, notes: plan.notes })}${debug}`);
 					return finish("stop", engine.usage.input);
 				}
 				const first = plan.ordered ? plan.calls.slice(0, 1) : plan.calls;
@@ -460,7 +559,13 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	// Tools that only read (MCP readOnlyHint): they may run before an action to inform it.
-	const readOnly = () => new Set(pi.getAllTools().filter((t) => t.annotations?.readOnlyHint === true).map((t) => t.name));
+	const readOnly = () =>
+		new Set(
+			pi
+				.getAllTools()
+				.filter((t) => t.annotations?.readOnlyHint === true)
+				.map((t) => t.name),
+		);
 
 	pi.registerProvider(
 		createProvider({
@@ -520,21 +625,36 @@ export default function (pi: ExtensionAPI) {
 						return [
 							...status.split("\n").map((l) => theme.fg("muted", clip(l, width))),
 							"",
-							...(rows.length ? rows : [theme.fg("warning", "No eligible tools: only active tools whose arguments are enums, booleans, numbers or text are listed.")]),
+							...(rows.length
+								? rows
+								: [
+										theme.fg(
+											"warning",
+											"No eligible tools: only active tools whose arguments are enums, booleans, numbers or text are listed.",
+										),
+									]),
 							"",
 							theme.fg("dim", clip(`↑↓ move · Space toggle · Enter save (${chosen.size} enabled) · Esc cancel`, width)),
 						];
 					},
 					handleInput(data: string): void {
-						if (keybindings.matches(data, "tui.select.cancel")) return done(undefined);
-						if (keybindings.matches(data, "tui.select.confirm")) return done({ save: true });
+						if (keybindings.matches(data, "tui.select.cancel")) {
+							done(undefined);
+							return;
+						}
+						if (keybindings.matches(data, "tui.select.confirm")) {
+							done({ save: true });
+							return;
+						}
 						if (keybindings.matches(data, "tui.select.up")) cursor = (cursor - 1 + candidates.length) % Math.max(1, candidates.length);
 						else if (keybindings.matches(data, "tui.select.down")) cursor = (cursor + 1) % Math.max(1, candidates.length);
 						else if (data === " " && candidates[cursor]) {
 							const name = candidates[cursor];
 							if (chosen.has(name)) chosen.delete(name);
-							else if (risky.has(name)) return done({ confirm: name });
-							else chosen.add(name);
+							else if (risky.has(name)) {
+								done({ confirm: name });
+								return;
+							} else chosen.add(name);
 						} else return;
 						tui.requestRender();
 					},
@@ -542,7 +662,13 @@ export default function (pi: ExtensionAPI) {
 				}));
 				if (result === undefined) return;
 				if ("save" in result) break;
-				if (await ctx.ui.confirm(`Enable ${result.confirm}?`, "The engine runs tools without a model reviewing the call. Enable it only if a wrong guess is harmless.")) chosen.add(result.confirm);
+				if (
+					await ctx.ui.confirm(
+						`Enable ${result.confirm}?`,
+						"The engine runs tools without a model reviewing the call. Enable it only if a wrong guess is harmless.",
+					)
+				)
+					chosen.add(result.confirm);
 			}
 			saveTools(file, [...chosen].sort());
 			ctx.ui.notify(`Instinct tools saved to ${file}: ${[...chosen].join(", ") || "none"}`, "info");

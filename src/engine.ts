@@ -15,15 +15,19 @@ type Tool = { name: string; description: string; parameters: unknown };
 
 /** Field names allow [A-Za-z0-9_.-], start with a letter or underscore, max 64 chars. */
 function fieldName(tool: string, arg: string): string {
-	return `${tool}.${arg}`.replace(/[^A-Za-z0-9_.\-]/g, "_").replace(/^[^A-Za-z_]/, "_").slice(0, 64);
+	return `${tool}.${arg}`
+		.replace(/[^A-Za-z0-9_.-]/g, "_")
+		.replace(/^[^A-Za-z_]/, "_")
+		.slice(0, 64);
 }
 
 /** One JSON-schema property -> one Clairic field spec, or undefined when the type has no mapping. */
 function toField(prop: Json, instructions: string): { spec: Json; kind: string } | undefined {
 	const p = prop?.anyOf?.length === 1 ? prop.anyOf[0] : prop;
-	const values = p?.enum ?? (Array.isArray(p?.anyOf) && p.anyOf.every((v: Json) => "const" in v) ? p.anyOf.map((v: Json) => v.const) : undefined);
+	const values =
+		p?.enum ?? (Array.isArray(p?.anyOf) && p.anyOf.every((v: Json) => "const" in v) ? p.anyOf.map((v: Json) => v.const) : undefined);
 	const desc = [instructions, p?.description].filter(Boolean).join(" ");
-	if (values && values.every((v: Json) => typeof v === "string")) return { kind: "enum", spec: { type: "enum", enum: values, instructions: desc } };
+	if (values?.every((v: Json) => typeof v === "string")) return { kind: "enum", spec: { type: "enum", enum: values, instructions: desc } };
 	if (p?.type === "boolean") return { kind: "boolean", spec: { type: "boolean", instructions: desc } };
 	if (p?.type === "integer" || p?.type === "number") {
 		const spec: Json = { type: "number", instructions: desc };
@@ -53,7 +57,10 @@ export function buildFields(tools: Tool[]) {
 		const maps: ArgMap[] = [];
 		let ok = true;
 		for (const [arg, prop] of Object.entries<Json>(schema?.properties ?? {})) {
-			const f = toField(prop, `Argument "${arg}" of tool "${tool.name}". Fill it only when the chosen tool is "${tool.name}"; otherwise null.${required.has(arg) ? "" : " Optional: null unless the request states it."}`);
+			const f = toField(
+				prop,
+				`Argument "${arg}" of tool "${tool.name}". Fill it only when the chosen tool is "${tool.name}"; otherwise null.${required.has(arg) ? "" : " Optional: null unless the request states it."}`,
+			);
 			if (!f) {
 				if (required.has(arg)) ok = false;
 				continue;
@@ -102,7 +109,6 @@ export function decide(answers: Json, args: Record<string, ArgMap[]>, minConfide
 	return { kind: "call" as const, name, args: out, confidence };
 }
 
-
 // ---------------------------------------------------------------------------------------------
 // Reports
 // ---------------------------------------------------------------------------------------------
@@ -126,7 +132,8 @@ export function summarize(results: Json[]): string {
 						.filter((d: Json) => d?.status && d.status !== "confirmed" && d.status !== "ok")
 						.map((d: Json) => `${d.name ?? "item"}: ${d.status}`);
 					if (v.ok === false) failed = true;
-					if ("ok" in v || bad.length) short = [v.ok === false ? `failed${v.error ? ` (${String(v.error).slice(0, 200)})` : ""}` : "ok", ...bad].join(", ");
+					if ("ok" in v || bad.length)
+						short = [v.ok === false ? `failed${v.error ? ` (${String(v.error).slice(0, 200)})` : ""}` : "ok", ...bad].join(", ");
 				}
 			} catch {}
 			return `${failed ? "✗" : "✓"} ${r.toolName}: ${short}`;
@@ -147,19 +154,28 @@ const ORDERED = /\b(?:puis|then|ensuite|after that|après)\b/i;
  * the model drops noise and fills gaps from the full message.
  */
 /** Conditions and lookups ("if the light is on…", "wherever it plays") depend on a read first: keep them whole. */
-const CONDITIONAL = /(?<!\p{L})(?:si|if|when|quand|lorsque|whenever|wherever|where|là où|partout où|où|whatever|n'importe quel|qui (?:est|sont|joue)|that (?:is|are))(?!\p{L})/iu;
+const CONDITIONAL =
+	/(?<!\p{L})(?:si|if|when|quand|lorsque|whenever|wherever|where|là où|partout où|où|whatever|n'importe quel|qui (?:est|sont|joue)|that (?:is|are))(?!\p{L})/iu;
 export const isConditional = (message: string) => CONDITIONAL.test(message);
 
 export function splitParts(message: string): string[] {
 	if (isConditional(message)) return [message.trim()];
-	const parts = message.trim().replace(/[.!?]+$/, "").split(JOINERS).map((p) => p.trim()).filter((p) => p.length > 1);
+	const parts = message
+		.trim()
+		.replace(/[.!?]+$/, "")
+		.split(JOINERS)
+		.map((p) => p.trim())
+		.filter((p) => p.length > 1);
 	return parts.length ? parts : [message.trim()];
 }
 
 export const isOrdered = (message: string) => ORDERED.test(message);
 
 export type Call = { name: string; args: Record<string, Json> };
-export const formatCall = (c: Call) => `${c.name}(${Object.entries(c.args).map(([k, v]) => `${k}=${v}`).join(", ")})`;
+export const formatCall = (c: Call) =>
+	`${c.name}(${Object.entries(c.args)
+		.map(([k, v]) => `${k}=${v}`)
+		.join(", ")})`;
 
 /** The text sent to the model for one part, with what helps it fill gaps. */
 export function partState(o: { message: string; part?: string; languages: string; previous?: Call[] }): string {
@@ -174,7 +190,9 @@ export function partState(o: { message: string; part?: string; languages: string
 		lines.push("Answer for this part only. Take a missing verb, place or number from the rest of the full request.");
 	}
 	if (o.previous?.length) {
-		lines.push(`Answer for the new request. When it is short or refers back ("aussi", "encore", "la", "same", a bare number), reuse the previous tool and arguments and change only what the new request says.`);
+		lines.push(
+			`Answer for the new request. When it is short or refers back ("aussi", "encore", "la", "same", a bare number), reuse the previous tool and arguments and change only what the new request says.`,
+		);
 	}
 	return lines.join("\n");
 }
@@ -188,11 +206,14 @@ export function refillFields(fields: Record<string, Json>, call: Call, args: Arg
 	const out: Record<string, Json> = {};
 	for (const m of args) {
 		const spec = { ...fields[m.field] };
-		spec.instructions = `Argument "${m.arg}" of the ${call.name} tool for this request.${String(spec.instructions ?? "").split("otherwise null.").pop()}`;
+		spec.instructions = `Argument "${m.arg}" of the ${call.name} tool for this request.${String(spec.instructions ?? "")
+			.split("otherwise null.")
+			.pop()}`;
 		if (m.required && (spec.type === "enum" || spec.type === "boolean")) spec.nullable = false;
 		// A plain "the number written in the request" makes Clairic copy it; tool-specific wording
 		// ("Volume level 0-60, only for action volume") often makes it return null.
-		if (m.kind === "number") spec.instructions = `The number written in the request for ${m.arg}, e.g. 29 in "à 29" or "to 29". Null if none.`;
+		if (m.kind === "number")
+			spec.instructions = `The number written in the request for ${m.arg}, e.g. 29 in "à 29" or "to 29". Null if none.`;
 		out[m.field] = spec;
 	}
 	return out;
@@ -209,7 +230,12 @@ export const complete = (call: Call, args: ArgMap[]) => args.every((m) => !m.req
 /** Merge calls in message order, dropping exact duplicates. */
 export function dedupe(calls: (Call | undefined)[]): Call[] {
 	const seen = new Set<string>();
-	return calls.filter((c): c is Call => !!c && !seen.has(JSON.stringify([c.name, Object.entries(c.args).sort()])) && !!seen.add(JSON.stringify([c.name, Object.entries(c.args).sort()])));
+	return calls.filter(
+		(c): c is Call =>
+			!!c &&
+			!seen.has(JSON.stringify([c.name, Object.entries(c.args).sort()])) &&
+			!!seen.add(JSON.stringify([c.name, Object.entries(c.args).sort()])),
+	);
 }
 
 // ---------------------------------------------------------------------------------------------

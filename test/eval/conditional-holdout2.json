@@ -1,10 +1,42 @@
 [
- {"q":"si le salon est allumé, baisse-le à 20%","world":{"salon":{"lights":"on","speaker":"idle"}},"calls":[["lights",{"room":"salon","on":true,"brightness":20}]]},
- {"q":"si le salon est allumé, baisse-le à 20%","world":{"salon":{"lights":"off","speaker":"idle"}},"calls":[]},
- {"q":"turn off every light that is on","world":{"salon":{"lights":"off","speaker":"idle"},"chambre":{"lights":"on","speaker":"idle"},"cuisine":{"lights":"on","speaker":"playing"}},"calls":[["lights",{"room":"chambre","on":false}],["lights",{"room":"cuisine","on":false}]]},
- {"q":"remets la musique là où elle est en pause","world":{"salon":{"lights":"on","speaker":"paused"},"chambre":{"lights":"off","speaker":"idle"},"cuisine":{"lights":"off","speaker":"paused"}},"calls":[["speaker",{"speaker":"salon","action":"resume"}],["speaker",{"speaker":"cuisine","action":"resume"}]]},
- {"q":"quand la cuisine joue de la musique, monte le son","world":{"cuisine":{"lights":"on","speaker":"playing","volume":10}},"calls":[["speaker",{"speaker":"cuisine","action":"up"}]]},
- {"q":"est-ce que le salon joue de la musique ?","world":{"salon":{"lights":"on","speaker":"idle"}},"calls":[]},
- {"q":"which rooms have lights on?","world":{"salon":{"lights":"on","speaker":"idle"},"chambre":{"lights":"off","speaker":"idle"}},"calls":[]},
- {"q":"si personne n'écoute de musique dans la chambre, éteins la chambre","world":{"chambre":{"lights":"on","speaker":"idle"}},"calls":[["lights",{"room":"chambre","on":false}]]}
+	{
+		"q": "si le salon est allumé, baisse-le à 20%",
+		"world": { "salon": { "lights": "on", "speaker": "idle" } },
+		"calls": [["lights", { "room": "salon", "on": true, "brightness": 20 }]]
+	},
+	{ "q": "si le salon est allumé, baisse-le à 20%", "world": { "salon": { "lights": "off", "speaker": "idle" } }, "calls": [] },
+	{
+		"q": "turn off every light that is on",
+		"world": {
+			"salon": { "lights": "off", "speaker": "idle" },
+			"chambre": { "lights": "on", "speaker": "idle" },
+			"cuisine": { "lights": "on", "speaker": "playing" }
+		},
+		"calls": [["lights", { "room": "chambre", "on": false }], ["lights", { "room": "cuisine", "on": false }]]
+	},
+	{
+		"q": "remets la musique là où elle est en pause",
+		"world": {
+			"salon": { "lights": "on", "speaker": "paused" },
+			"chambre": { "lights": "off", "speaker": "idle" },
+			"cuisine": { "lights": "off", "speaker": "paused" }
+		},
+		"calls": [["speaker", { "speaker": "salon", "action": "resume" }], ["speaker", { "speaker": "cuisine", "action": "resume" }]]
+	},
+	{
+		"q": "quand la cuisine joue de la musique, monte le son",
+		"world": { "cuisine": { "lights": "on", "speaker": "playing", "volume": 10 } },
+		"calls": [["speaker", { "speaker": "cuisine", "action": "up" }]]
+	},
+	{ "q": "est-ce que le salon joue de la musique ?", "world": { "salon": { "lights": "on", "speaker": "idle" } }, "calls": [] },
+	{
+		"q": "which rooms have lights on?",
+		"world": { "salon": { "lights": "on", "speaker": "idle" }, "chambre": { "lights": "off", "speaker": "idle" } },
+		"calls": []
+	},
+	{
+		"q": "si personne n'écoute de musique dans la chambre, éteins la chambre",
+		"world": { "chambre": { "lights": "on", "speaker": "idle" } },
+		"calls": [["lights", { "room": "chambre", "on": false }]]
+	}
 ]

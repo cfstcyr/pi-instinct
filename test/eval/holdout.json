@@ -1,193 +1,193 @@
 [
-{
-"q": "peux-tu fermer la lampe de la chambre stp",
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": false
-}
-]
-]
-},
-{
-"q": "il fait noir dans la cuisine, allume",
-"calls": [
-[
-"lights",
-{
-"room": "cuisine",
-"on": true
-}
-]
-]
-},
-{
-"q": "living room lights at 50 percent",
-"calls": [
-[
-"lights",
-{
-"room": "salon",
-"on": true,
-"brightness": 50
-}
-]
-]
-},
-{
-"q": "je m'en vais, éteins tout",
-"calls": [
-[
-"lights",
-{
-"room": "all",
-"on": false
-}
-]
-]
-},
-{
-"q": "bedroom lights on please",
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": true
-}
-]
-]
-},
-{
-"q": "c'est trop fort dans le salon",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "down"
-}
-]
-]
-},
-{
-"q": "arrête la musique dans la cuisine",
-"calls": [
-[
-"speaker",
-{
-"speaker": "cuisine",
-"action": "pause"
-}
-]
-]
-},
-{
-"q": "set the bedroom speaker to 15",
-"calls": [
-[
-"speaker",
-{
-"speaker": "chambre",
-"action": "volume",
-"level": 15
-}
-]
-]
-},
-{
-"q": "chanson suivante dans la cuisine",
-"calls": [
-[
-"speaker",
-{
-"speaker": "cuisine",
-"action": "next"
-}
-]
-]
-},
-{
-"q": "louder in the living room",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "up"
-}
-]
-]
-},
-{
-"q": "continue la musique dans la chambre",
-"calls": [
-[
-"speaker",
-{
-"speaker": "chambre",
-"action": "resume"
-}
-]
-]
-},
-{
-"q": "je vais me coucher, mets la musique de dodo",
-"calls": [
-[
-"routine",
-{
-"name": "sleep"
-}
-]
-]
-},
-{
-"q": "surprends-moi avec de la musique",
-"calls": [
-[
-"routine",
-{
-"name": "random"
-}
-]
-]
-},
-{
-"q": "chill evening vibes",
-"calls": [
-[
-"routine",
-{
-"name": "quiet-night"
-}
-]
-]
-},
-{
-"q": "c'est quoi la recette de lasagne",
-"calls": []
-},
-{
-"q": "rappelle-moi d'appeler maman demain",
-"calls": []
-},
-{
-"q": "quelle température fait-il dans la chambre",
-"calls": []
-},
-{
-"q": "merci!",
-"calls": []
-},
-{
-"q": "lance l'aspirateur",
-"calls": []
-},
-{
-"q": "barre la porte d'entrée",
-"calls": []
-}
+	{
+		"q": "peux-tu fermer la lampe de la chambre stp",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "il fait noir dans la cuisine, allume",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": true
+				}
+			]
+		]
+	},
+	{
+		"q": "living room lights at 50 percent",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "salon",
+					"on": true,
+					"brightness": 50
+				}
+			]
+		]
+	},
+	{
+		"q": "je m'en vais, éteins tout",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "all",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "bedroom lights on please",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": true
+				}
+			]
+		]
+	},
+	{
+		"q": "c'est trop fort dans le salon",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "down"
+				}
+			]
+		]
+	},
+	{
+		"q": "arrête la musique dans la cuisine",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "cuisine",
+					"action": "pause"
+				}
+			]
+		]
+	},
+	{
+		"q": "set the bedroom speaker to 15",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "chambre",
+					"action": "volume",
+					"level": 15
+				}
+			]
+		]
+	},
+	{
+		"q": "chanson suivante dans la cuisine",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "cuisine",
+					"action": "next"
+				}
+			]
+		]
+	},
+	{
+		"q": "louder in the living room",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "up"
+				}
+			]
+		]
+	},
+	{
+		"q": "continue la musique dans la chambre",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "chambre",
+					"action": "resume"
+				}
+			]
+		]
+	},
+	{
+		"q": "je vais me coucher, mets la musique de dodo",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "sleep"
+				}
+			]
+		]
+	},
+	{
+		"q": "surprends-moi avec de la musique",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "random"
+				}
+			]
+		]
+	},
+	{
+		"q": "chill evening vibes",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "quiet-night"
+				}
+			]
+		]
+	},
+	{
+		"q": "c'est quoi la recette de lasagne",
+		"calls": []
+	},
+	{
+		"q": "rappelle-moi d'appeler maman demain",
+		"calls": []
+	},
+	{
+		"q": "quelle température fait-il dans la chambre",
+		"calls": []
+	},
+	{
+		"q": "merci!",
+		"calls": []
+	},
+	{
+		"q": "lance l'aspirateur",
+		"calls": []
+	},
+	{
+		"q": "barre la porte d'entrée",
+		"calls": []
+	}
 ]

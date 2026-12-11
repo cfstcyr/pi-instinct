@@ -1,272 +1,272 @@
 [
-{
-"q": "éteins les lumières du salon",
-"calls": [
-[
-"lights",
-{
-"room": "salon",
-"on": false
-}
-]
-]
-},
-{
-"q": "allume la chambre",
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": true
-}
-]
-]
-},
-{
-"q": "turn on the kitchen lights",
-"calls": [
-[
-"lights",
-{
-"room": "cuisine",
-"on": true
-}
-]
-]
-},
-{
-"q": "ferme toutes les lumières",
-"calls": [
-[
-"lights",
-{
-"room": "all",
-"on": false
-}
-]
-]
-},
-{
-"q": "allume le salon à 30%",
-"calls": [
-[
-"lights",
-{
-"room": "salon",
-"on": true,
-"brightness": 30
-}
-]
-]
-},
-{
-"q": "lights off in the bedroom",
-"calls": [
-[
-"lights",
-{
-"room": "chambre",
-"on": false
-}
-]
-]
-},
-{
-"q": "switch off every light in the house",
-"calls": [
-[
-"lights",
-{
-"room": "all",
-"on": false
-}
-]
-]
-},
-{
-"q": "mets la lumière de la cuisine",
-"calls": [
-[
-"lights",
-{
-"room": "cuisine",
-"on": true
-}
-]
-]
-},
-{
-"q": "baisse le son du salon à 20",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "volume",
-"level": 20
-}
-]
-]
-},
-{
-"q": "monte le volume dans la cuisine",
-"calls": [
-[
-"speaker",
-{
-"speaker": "cuisine",
-"action": "up"
-}
-]
-]
-},
-{
-"q": "pause la musique dans la chambre",
-"calls": [
-[
-"speaker",
-{
-"speaker": "chambre",
-"action": "pause"
-}
-]
-]
-},
-{
-"q": "next song on the living room speaker",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "next"
-}
-]
-]
-},
-{
-"q": "remets la musique au salon",
-"calls": [
-[
-"speaker",
-{
-"speaker": "salon",
-"action": "resume"
-}
-]
-]
-},
-{
-"q": "volume 35 dans la cuisine",
-"calls": [
-[
-"speaker",
-{
-"speaker": "cuisine",
-"action": "volume",
-"level": 35
-}
-]
-]
-},
-{
-"q": "un peu moins fort dans la chambre",
-"calls": [
-[
-"speaker",
-{
-"speaker": "chambre",
-"action": "down"
-}
-]
-]
-},
-{
-"q": "skip this track on the TV",
-"calls": [
-[
-"speaker",
-{
-"speaker": "tv-salon",
-"action": "next"
-}
-]
-]
-},
-{
-"q": "lance la routine pour dormir",
-"calls": [
-[
-"routine",
-{
-"name": "sleep"
-}
-]
-]
-},
-{
-"q": "mets de la musique de soirée d'été",
-"calls": [
-[
-"routine",
-{
-"name": "summer-evening"
-}
-]
-]
-},
-{
-"q": "play something random",
-"calls": [
-[
-"routine",
-{
-"name": "random"
-}
-]
-]
-},
-{
-"q": "une ambiance calme pour la soirée",
-"calls": [
-[
-"routine",
-{
-"name": "quiet-night"
-}
-]
-]
-},
-{
-"q": "soirée au lac émeraude",
-"calls": [
-[
-"routine",
-{
-"name": "soiree-lac-emeraude"
-}
-]
-]
-},
-{
-"q": "quelle heure est-il ?",
-"calls": []
-},
-{
-"q": "qu'est-ce qu'on mange ce soir ?",
-"calls": []
-},
-{
-"q": "envoie un courriel à Marie",
-"calls": []
-},
-{
-"q": "what's the weather tomorrow",
-"calls": []
-},
-{
-"q": "ouvre la porte du garage",
-"calls": []
-}
+	{
+		"q": "éteins les lumières du salon",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "salon",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "allume la chambre",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": true
+				}
+			]
+		]
+	},
+	{
+		"q": "turn on the kitchen lights",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": true
+				}
+			]
+		]
+	},
+	{
+		"q": "ferme toutes les lumières",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "all",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "allume le salon à 30%",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "salon",
+					"on": true,
+					"brightness": 30
+				}
+			]
+		]
+	},
+	{
+		"q": "lights off in the bedroom",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "chambre",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "switch off every light in the house",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "all",
+					"on": false
+				}
+			]
+		]
+	},
+	{
+		"q": "mets la lumière de la cuisine",
+		"calls": [
+			[
+				"lights",
+				{
+					"room": "cuisine",
+					"on": true
+				}
+			]
+		]
+	},
+	{
+		"q": "baisse le son du salon à 20",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "volume",
+					"level": 20
+				}
+			]
+		]
+	},
+	{
+		"q": "monte le volume dans la cuisine",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "cuisine",
+					"action": "up"
+				}
+			]
+		]
+	},
+	{
+		"q": "pause la musique dans la chambre",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "chambre",
+					"action": "pause"
+				}
+			]
+		]
+	},
+	{
+		"q": "next song on the living room speaker",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "next"
+				}
+			]
+		]
+	},
+	{
+		"q": "remets la musique au salon",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "salon",
+					"action": "resume"
+				}
+			]
+		]
+	},
+	{
+		"q": "volume 35 dans la cuisine",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "cuisine",
+					"action": "volume",
+					"level": 35
+				}
+			]
+		]
+	},
+	{
+		"q": "un peu moins fort dans la chambre",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "chambre",
+					"action": "down"
+				}
+			]
+		]
+	},
+	{
+		"q": "skip this track on the TV",
+		"calls": [
+			[
+				"speaker",
+				{
+					"speaker": "tv-salon",
+					"action": "next"
+				}
+			]
+		]
+	},
+	{
+		"q": "lance la routine pour dormir",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "sleep"
+				}
+			]
+		]
+	},
+	{
+		"q": "mets de la musique de soirée d'été",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "summer-evening"
+				}
+			]
+		]
+	},
+	{
+		"q": "play something random",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "random"
+				}
+			]
+		]
+	},
+	{
+		"q": "une ambiance calme pour la soirée",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "quiet-night"
+				}
+			]
+		]
+	},
+	{
+		"q": "soirée au lac émeraude",
+		"calls": [
+			[
+				"routine",
+				{
+					"name": "soiree-lac-emeraude"
+				}
+			]
+		]
+	},
+	{
+		"q": "quelle heure est-il ?",
+		"calls": []
+	},
+	{
+		"q": "qu'est-ce qu'on mange ce soir ?",
+		"calls": []
+	},
+	{
+		"q": "envoie un courriel à Marie",
+		"calls": []
+	},
+	{
+		"q": "what's the weather tomorrow",
+		"calls": []
+	},
+	{
+		"q": "ouvre la porte du garage",
+		"calls": []
+	}
 ]

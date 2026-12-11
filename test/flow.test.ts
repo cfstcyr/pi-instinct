@@ -1,22 +1,35 @@
 // Turn flow through real Pi: parallel parts, ordered steps, retry once, stop after a failed step.
 // Uses a fake Clairic and a fake tool; needs `pi` on PATH. Run: npm test
-import { test, before, after } from "node:test";
+
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync, cpSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { after, before, test } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "..");
 const fixtures = path.join(import.meta.dirname, "fixtures");
-let server: any, port = 0, home = "", proj = "";
-const hasPi = (() => { try { execFileSync("pi", ["--version"]); return true; } catch { return false; } })();
+let server: any,
+	port = 0,
+	home = "",
+	proj = "";
+const hasPi = (() => {
+	try {
+		execFileSync("pi", ["--version"]);
+		return true;
+	} catch {
+		return false;
+	}
+})();
 
 before(async () => {
 	if (!hasPi) return;
 	home = mkdtempSync(path.join(tmpdir(), "instinct-home-"));
 	proj = mkdtempSync(path.join(tmpdir(), "instinct-flow-"));
-	server = spawn(process.execPath, [path.join(fixtures, "fake-clairic.mjs")], { env: { ...process.env, FAKE_LOG_STATE: path.join(proj, "states.log") } });
+	server = spawn(process.execPath, [path.join(fixtures, "fake-clairic.mjs")], {
+		env: { ...process.env, FAKE_LOG_STATE: path.join(proj, "states.log") },
+	});
 	port = await new Promise((r) => server.stdout.once("data", (d: Buffer) => r(Number(String(d).trim()))));
 	cpSync(path.join(fixtures, "flow"), proj, { recursive: true });
 });
@@ -26,8 +39,18 @@ function run(message: string) {
 	const log = path.join(proj, `log-${Math.random().toString(36).slice(2)}`);
 	writeFileSync(log, "");
 	const out = execFileSync("pi", ["--no-session", "-e", root, "--approve", "--model", "instinct/clairic", "-p", message], {
-		cwd: proj, input: "", encoding: "utf8", timeout: 60000,
-		env: { ...process.env, PI_CODING_AGENT_DIR: home, CLOUDFLARE_API_KEY: "x", CLOUDFLARE_ACCOUNT_ID: "acc", PI_INSTINCT_CF_RUN_BASE: `http://127.0.0.1:${port}/acc`, DEVICE_LOG: log },
+		cwd: proj,
+		input: "",
+		encoding: "utf8",
+		timeout: 60000,
+		env: {
+			...process.env,
+			PI_CODING_AGENT_DIR: home,
+			CLOUDFLARE_API_KEY: "x",
+			CLOUDFLARE_ACCOUNT_ID: "acc",
+			PI_INSTINCT_CF_RUN_BASE: `http://127.0.0.1:${port}/acc`,
+			DEVICE_LOG: log,
+		},
 	});
 	return { reply: out.trim(), calls: readFileSync(log, "utf8").trim().split("\n").filter(Boolean) };
 }
@@ -62,10 +85,21 @@ test("nothing to do", { skip: !hasPi }, () => {
 
 test("a follow-up sees the previous call", { skip: !hasPi }, () => {
 	const sess = path.join(proj, "sessions");
-	const go = (m: string) => execFileSync("pi", ["--session-dir", sess, "--continue", "-e", root, "--approve", "--model", "instinct/clairic", "-p", m], {
-		cwd: proj, input: "", encoding: "utf8", timeout: 60000,
-		env: { ...process.env, PI_CODING_AGENT_DIR: home, CLOUDFLARE_API_KEY: "x", CLOUDFLARE_ACCOUNT_ID: "acc", PI_INSTINCT_CF_RUN_BASE: `http://127.0.0.1:${port}/acc`, DEVICE_LOG: path.join(proj, "fu.log") },
-	});
+	const go = (m: string) =>
+		execFileSync("pi", ["--session-dir", sess, "--continue", "-e", root, "--approve", "--model", "instinct/clairic", "-p", m], {
+			cwd: proj,
+			input: "",
+			encoding: "utf8",
+			timeout: 60000,
+			env: {
+				...process.env,
+				PI_CODING_AGENT_DIR: home,
+				CLOUDFLARE_API_KEY: "x",
+				CLOUDFLARE_ACCOUNT_ID: "acc",
+				PI_INSTINCT_CF_RUN_BASE: `http://127.0.0.1:${port}/acc`,
+				DEVICE_LOG: path.join(proj, "fu.log"),
+			},
+		});
 	go("turn on alpha");
 	go("and gamma too");
 	const states = readFileSync(path.join(proj, "states.log"), "utf8");

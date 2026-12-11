@@ -1,12 +1,16 @@
 // Auth: both /login methods, env resolution and wrangler refresh, against a fake Cloudflare API and wrangler.
-import { test, before, after } from "node:test";
+
 import assert from "node:assert/strict";
 import http from "node:http";
 import path from "node:path";
+import { after, before, test } from "node:test";
 
 const accounts: Record<string, { id: string; name: string }[]> = {
 	"tok-one": [{ id: "acc1", name: "Solo" }],
-	"tok-two": [{ id: "accA", name: "A" }, { id: "accB", name: "B" }],
+	"tok-two": [
+		{ id: "accA", name: "A" },
+		{ id: "accB", name: "B" },
+	],
 };
 let server: http.Server;
 let auth: any;
@@ -27,8 +31,18 @@ before(async () => {
 after(() => server.close());
 
 function interaction(answers: string[]) {
-	const events: any[] = [], prompts: any[] = [];
-	return { events, prompts, signal: new AbortController().signal, notify: (e: any) => events.push(e), prompt: async (p: any) => (prompts.push(p), answers.shift() ?? "") };
+	const events: any[] = [],
+		prompts: any[] = [];
+	return {
+		events,
+		prompts,
+		signal: new AbortController().signal,
+		notify: (e: any) => events.push(e),
+		prompt: async (p: any) => {
+			prompts.push(p);
+			return answers.shift() ?? "";
+		},
+	};
 }
 const env = (vars: Record<string, string>) => ({ env: async (n: string) => vars[n], fileExists: async () => false });
 const signal = new AbortController().signal;
@@ -55,7 +69,11 @@ test("API token login: a bad token fails with Cloudflare's message", async () =>
 });
 
 test("resolve: stored credential, then env vars, else not configured", async () => {
-	const stored = await auth.apiKey.resolve({ ctx: env({}), credential: { type: "api_key", key: "k", env: { CLOUDFLARE_ACCOUNT_ID: "a1" } }, signal });
+	const stored = await auth.apiKey.resolve({
+		ctx: env({}),
+		credential: { type: "api_key", key: "k", env: { CLOUDFLARE_ACCOUNT_ID: "a1" } },
+		signal,
+	});
 	assert.equal(stored.auth.apiKey, "k");
 	assert.match(stored.auth.baseUrl, /\/accounts\/a1\/ai\/run$/);
 	const fromEnv = await auth.apiKey.resolve({ ctx: env({ CLOUDFLARE_API_TOKEN: "e", CLOUDFLARE_ACCOUNT_ID: "a2" }), signal });

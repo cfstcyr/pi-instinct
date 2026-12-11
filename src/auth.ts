@@ -36,7 +36,8 @@ export async function listAccounts(token: string, signal?: AbortSignal): Promise
 async function chooseAccount(token: string, interaction: AuthInteraction): Promise<Account> {
 	interaction.notify({ type: "progress", message: "Looking up your Cloudflare accounts…" });
 	const accounts = await listAccounts(token, interaction.signal);
-	if (accounts.length === 0) throw new Error("This token cannot see any Cloudflare account. Give it access to the account that runs Workers AI.");
+	if (accounts.length === 0)
+		throw new Error("This token cannot see any Cloudflare account. Give it access to the account that runs Workers AI.");
 	if (accounts.length === 1) return accounts[0];
 	const id = await interaction.prompt({
 		type: "select",
@@ -51,16 +52,25 @@ async function chooseAccount(token: string, interaction: AuthInteraction): Promi
 export function wranglerToken(signal?: AbortSignal): Promise<string> {
 	const bin = process.env.PI_INSTINCT_WRANGLER ?? "wrangler";
 	return new Promise((resolve, reject) => {
-		execFile(bin, ["auth", "token", "--json"], { timeout: 30_000, signal, env: { ...process.env, WRANGLER_SEND_METRICS: "false" } }, (error, stdout) => {
-			if (error && (error as any).code === "ENOENT") {
-				return reject(new Error("Wrangler is not installed or not on PATH. Install it (npm i -g wrangler, or mise use -g npm:wrangler), then run `wrangler login`."));
-			}
-			try {
-				const token = JSON.parse(stdout).token;
-				if (typeof token === "string" && token) return resolve(token);
-			} catch {}
-			reject(new Error("Wrangler has no login. Run `wrangler login`, then try again."));
-		});
+		execFile(
+			bin,
+			["auth", "token", "--json"],
+			{ timeout: 30_000, signal, env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
+			(error, stdout) => {
+				if (error && (error as any).code === "ENOENT") {
+					return reject(
+						new Error(
+							"Wrangler is not installed or not on PATH. Install it (npm i -g wrangler, or mise use -g npm:wrangler), then run `wrangler login`.",
+						),
+					);
+				}
+				try {
+					const token = JSON.parse(stdout).token;
+					if (typeof token === "string" && token) return resolve(token);
+				} catch {}
+				reject(new Error("Wrangler has no login. Run `wrangler login`, then try again."));
+			},
+		);
 	});
 }
 
@@ -71,13 +81,16 @@ export function createAuth(): ProviderAuth {
 			async login(interaction): Promise<ApiKeyCredential> {
 				interaction.notify({
 					type: "info",
-					message: "Create a token with the \"Workers AI\" template (Workers AI: Read and Edit).",
+					message: 'Create a token with the "Workers AI" template (Workers AI: Read and Edit).',
 					links: [{ url: TOKEN_HELP, label: "Cloudflare API tokens" }],
 				});
 				const key = (await interaction.prompt({ type: "secret", message: "Cloudflare API token", signal: interaction.signal })).trim();
 				if (!key) throw new Error("No token entered.");
 				const account = await chooseAccount(key, interaction);
-				interaction.notify({ type: "info", message: `Using Cloudflare account "${account.name}". Next: /model instinct/clairic, then /instinct to choose tools.` });
+				interaction.notify({
+					type: "info",
+					message: `Using Cloudflare account "${account.name}". Next: /model instinct/clairic, then /instinct to choose tools.`,
+				});
 				return { type: "api_key", key, env: { CLOUDFLARE_ACCOUNT_ID: account.id } };
 			},
 			async check({ ctx, credential }) {
@@ -104,7 +117,10 @@ export function createAuth(): ProviderAuth {
 				interaction.notify({ type: "progress", message: "Asking wrangler for its token…" });
 				const token = await wranglerToken(interaction.signal);
 				const account = await chooseAccount(token, interaction);
-				interaction.notify({ type: "info", message: `Using Cloudflare account "${account.name}" through wrangler. Next: /model instinct/clairic, then /instinct to choose tools.` });
+				interaction.notify({
+					type: "info",
+					message: `Using Cloudflare account "${account.name}" through wrangler. Next: /model instinct/clairic, then /instinct to choose tools.`,
+				});
 				// Only the account id is persisted for good; the token is re-read from wrangler on refresh.
 				return { type: "oauth", access: token, refresh: "wrangler", expires: Date.now() + WRANGLER_TOKEN_TTL_MS, accountId: account.id };
 			},
