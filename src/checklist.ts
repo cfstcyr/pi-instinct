@@ -20,12 +20,28 @@ function logoLine(theme: Paint, rest: string, width: number): string {
 	return line.startsWith(LOGO) ? paintLogo(theme) + line.slice(LOGO.length) : line;
 }
 
+const WARNING = "⚠ can change files or run commands";
+
+/**
+ * A tool name safe to draw: control and format characters (escape codes, carriage returns, bidi overrides) become
+ * `?`, so a tool cannot erase or rewrite its own row or pose as another tool.
+ */
+export const displayName = (name: string) => name.replace(/[\p{Cc}\p{Cf}]/gu, "?");
+
+/** One row as plain text. On a risky row the name is clipped, never the warning, while the warning fits at all. */
+function rowText(list: Checklist, name: string, cursor: boolean, width: number): string {
+	const prefix = `${cursor ? "›" : " "} ${list.chosen.has(name) ? LOGO : "[ ]"} `;
+	const shown = displayName(name);
+	if (!list.risky.has(name)) return clip(prefix + shown, width);
+	const room = width - prefix.length - WARNING.length - 2;
+	if (room >= 1) return `${prefix}${clip(shown, room)}  ${WARNING}`;
+	return clip(`${prefix}${WARNING.slice(0, 1)} ${shown}`, width);
+}
+
 export function renderChecklist(list: Checklist, theme: Paint, width: number): string[] {
-	const label = (n: string) =>
-		`${list.chosen.has(n) ? LOGO : "[ ]"} ${n}${list.risky.has(n) ? "  ⚠ can change files or run commands" : ""}`;
 	const rows = list.candidates.map((n, i) => {
-		const line = `${i === list.cursor ? "›" : " "} ${label(n)}`;
-		return i === list.cursor ? theme.fg("accent", clip(line, width)) : clip(line, width);
+		const line = rowText(list, n, i === list.cursor, width);
+		return i === list.cursor ? theme.fg("accent", line) : line;
 	});
 	const empty = theme.fg(
 		"warning",

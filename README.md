@@ -194,7 +194,7 @@ in for the previous turn in evals. `PI_INSTINCT_DUMP=<file>` appends each reques
 ## Tests
 
 ```sh
-npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (33 tests)
+npm test                                 # offline: engine, login, settings, and turn flow through real Pi with a fake model (46 tests)
 node test/eval-live.mjs clairic conditional-holdout  # conditions, through real Pi against a simulated house
 node test/eval.mjs clairic multi-holdout # live accuracy, dry run, needs a project with the tools
 test/live.sh ~/my-project                # real devices, every change undone; log in test/proof/

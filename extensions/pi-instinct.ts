@@ -13,7 +13,7 @@
 import { createProvider } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionCommandContext, KeybindingsManager } from "@earendil-works/pi-coding-agent";
 import { createAuth } from "../src/auth.ts";
-import { type Checklist, LOGO, PROVIDER_NAME, renderChecklist } from "../src/checklist.ts";
+import { type Checklist, displayName, LOGO, PROVIDER_NAME, renderChecklist } from "../src/checklist.ts";
 import { globalFile, loadConfig, projectFile, saveTools, writableFile } from "../src/config.ts";
 import { mappable } from "../src/engine.ts";
 import { BACKENDS } from "../src/planner.ts";
@@ -67,7 +67,7 @@ async function runChecklist(ctx: ExtensionCommandContext, list: Checklist): Prom
 		if (result === undefined) return false;
 		if ("save" in result) return true;
 		const why = "The engine runs tools without a model reviewing the call. Enable it only if a wrong guess is harmless.";
-		if (await ctx.ui.confirm(`Enable ${result.confirm}?`, why)) list.chosen.add(result.confirm);
+		if (await ctx.ui.confirm(`Enable ${displayName(result.confirm)}?`, why)) list.chosen.add(result.confirm);
 	}
 }
 
